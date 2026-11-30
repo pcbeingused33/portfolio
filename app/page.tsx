@@ -21,7 +21,7 @@ const projects: Project[] = [
     highlight:
       "The open-source work below comes from the in-house version of this setup, a set of shell scripts I run every day; tanda is the clean, general rewrite of it, not yet the thing running in production. Running the in-house one taught me more than building it did. The queue never starves for builders; it starves for good candidates. Auditing a receptive repo module by module, comparing each provider adapter with its siblings, finds far more real bugs than hunting for unclaimed issues, which popular repos close within hours. Most rejected work fails on checks nobody writes down: a renamed repo hiding your own earlier PR, a PR template that asks for something only a human can provide, a project whose purpose is one you should not put your name on. Those checks now run before any code is read, and anything that needs a person (a CLA, a sign-off, a design call) waits for one.",
     stack: ["Python", "SQLite", "Claude Code", "Agent orchestration", "CLI", "HTML dashboard"],
-    github: "https://github.com/pcbeingused333/tanda",
+    github: "https://github.com/pcbeingused33/tanda",
     role: "Design and implementation",
   },
   {
@@ -32,7 +32,7 @@ const projects: Project[] = [
     highlight:
       "Every rule comes from a bug I fixed upstream, and the test corpus holds the real files from those fixes as they were just before and just after, with the findings a correct linter must report. False positives count as bugs: when a rule cannot tell which model a call uses, it stays silent. On sixteen large code bases (langchain, llama_index, crewAI, dspy, agno, semantic-kernel and others) the first six rules reported exactly two findings, and both were real bugs. The newer rules came out of the same loop: a pattern that keeps turning up in fixes becomes a rule, and the rule then finds the next repos to fix.",
     stack: ["Python", "Static analysis", "AST", "CLI", "pytest", "GitHub Actions"],
-    github: "https://github.com/pcbeingused333/llm-drift-lint",
+    github: "https://github.com/pcbeingused33/llm-drift-lint",
     role: "Rules, model tables, test corpus",
   },
   {
@@ -43,7 +43,7 @@ const projects: Project[] = [
     highlight:
       "Most of the judgment went into edge cases the brief left open. Its ranges share endpoints, so a value on a boundary goes to the higher band, because this is a safety tool; a stretch between two checkpoints takes the worse of the two, since over-counting dangerous miles is safer than under-counting them. The free services pushed back too: Open-Meteo rate-limits the shared IP of a free Render instance, so on a 429 the backend asks the browser to fetch the forecast points itself and send them back, and the ranking still runs on the server. The rules are pure functions with table-driven tests.",
     stack: ["React", "TypeScript", "MapLibre GL", "Django", "Python", "Valhalla", "Open-Meteo", "Render", "GitHub Actions", "pytest"],
-    github: "https://github.com/pcbeingused333/weather-truck-routing",
+    github: "https://github.com/pcbeingused33/weather-truck-routing",
     demo: "https://weather-truck-routing-p4iz.onrender.com",
     role: "Design, full build, deployment",
   },
@@ -55,7 +55,7 @@ const projects: Project[] = [
     highlight:
       "The evaluation scores the trajectory, not the answer — which tools were called, in what order, with what arguments, and whether every figure in the reply traces back to a tool result. That last check needs no judge model: pull the numbers out of the answer and confirm they appear in something a tool returned. It stays correct when an invented number happens to be right, because the question is whether the agent looked it up. It caught the agent claiming \"I don't have that information\" with zero tool calls, and caught it intermittently — the same case passed the run before, which is why the harness can repeat a scenario. Worth saying plainly: my scorer was wrong four times before it was right, and the first draft blamed the agent for its own bugs.",
     stack: ["Python", "MCP", "LangGraph", "Groq", "AWS Lambda", "DynamoDB", "Terraform", "Docker", "GitHub Actions", "Streamlit", "pytest"],
-    github: "https://github.com/pcbeingused333/mcp-business-agent",
+    github: "https://github.com/pcbeingused33/mcp-business-agent",
     demo: "https://mcp-business-agent-8wawhyaqt2flfixqj8dpnk.streamlit.app",
     role: "Protocol server, agent, evaluation harness, deployment",
   },
@@ -67,7 +67,7 @@ const projects: Project[] = [
     highlight:
       "An assistant over legal text fails in an unusual direction. A miss announces itself — the user reads a vague answer and goes to the source. An invention is fluent, confident, and indistinguishable from a correct answer; attach a citation the model reasoned its way to rather than read, and it becomes more convincing, not less. So the harness measures refusal, not just recall: seven questions the Regulation does not answer but every model has read about — adequacy decisions by country, the wording of the standard contractual clauses, Schrems II, a CCPA penalty. Retrieval is scored on the cited provision rather than on matching text, which is stricter and removes the chunk-boundary false misses the old substring ground truth suffered. The measured failure is specific and worth naming: the right article, the wrong paragraph. Asked which administrative fine is the maximum, retrieval surfaces Article 83(4) first — the lower tier — with 83(5) third. The answer comes out grounded, because the agent reads all four passages, and the citation shown beside it is still the wrong paragraph, which is the exact failure the project exists to prevent. Sibling paragraphs share vocabulary and sit close together in embedding space, so a bi-encoder blurs the difference between a 10 million ceiling and a 20 million one; reranking is the next move.",
     stack: ["Python", "LangChain", "LangGraph", "Groq", "FAISS", "pgvector", "Evals", "Streamlit", "Docker", "GitHub Actions", "pytest"],
-    github: "https://github.com/pcbeingused333/rag-chatbot-portfolio",
+    github: "https://github.com/pcbeingused33/rag-chatbot-portfolio",
     demo: "https://rag-chatbot-demo-0.streamlit.app",
     role: "Corpus construction, retrieval pipeline, evaluation, deployment",
   },
@@ -79,7 +79,7 @@ const projects: Project[] = [
     highlight:
       "The claim worth checking is that it was extracted from a production harness rather than written to look like one, so the example asserts it. It builds one FAISS index over the real GDPR corpus and scores the same 25 questions twice — once through ragcite, once through the original project's own independent metrics code — and exits non-zero if the two disagree. Sharing the index is the point: any difference can then only come from the scoring rule. They match exactly, hit@1 13/25, recall@k 17/25, MRR 0.59, which are the numbers that project prints for itself. It also refuses to run when the judge model and the model under test are the same, because that is a mistake I made and shipped: my own harness spent weeks marking a model as its own examiner before I noticed.",
     stack: ["Python", "Evals", "CLI", "pytest", "GitHub Actions"],
-    github: "https://github.com/pcbeingused333/ragcite",
+    github: "https://github.com/pcbeingused33/ragcite",
     role: "Library, CLI, evaluation design",
   },
   {
@@ -88,7 +88,7 @@ const projects: Project[] = [
     description:
       "A drop-in chat widget for small-business websites. It answers customer questions — menu, hours, location, FAQs — grounded only in the business's own information, so it does not invent details. Reusable for any client by editing a single config file.",
     stack: ["Next.js", "React", "TypeScript", "Tailwind", "Groq", "Vercel"],
-    github: "https://github.com/pcbeingused333/ai-chat-widget",
+    github: "https://github.com/pcbeingused33/ai-chat-widget",
     demo: "https://ai-chat-widget-five-ashen.vercel.app",
     role: "Design, full build, deployment",
   },
@@ -98,7 +98,7 @@ const projects: Project[] = [
     description:
       "A recommendation engine built on vector embeddings with a feedback loop that refines results over time. Designed as a reusable backend for content platforms and e-commerce that have outgrown rule-based filters.",
     stack: ["Python", "Embeddings", "pgvector", "PostgreSQL"],
-    github: "https://github.com/pcbeingused333/semantic-recommender",
+    github: "https://github.com/pcbeingused33/semantic-recommender",
     role: "End-to-end implementation",
   },
 ];
@@ -168,7 +168,7 @@ const caseStudies: CaseStudy[] = [
     cause: "Six provider adapters, each translating tool calls its own way.",
     fix: "One adapter at a time across Anthropic, OpenAI, Gemini, Ollama, Cohere and Mistral.",
     impact: "31 merged, most the same day.",
-    links: [{ label: "all 31", url: "https://github.com/patterns-ai-core/langchainrb/pulls?q=is%3Apr+author%3Apcbeingused333+is%3Amerged" }],
+    links: [{ label: "all 31", url: "https://github.com/patterns-ai-core/langchainrb/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" }],
   },
   {
     project: "AgentScope-Java · go-micro",
@@ -216,7 +216,7 @@ const themes: Theme[] = [
     examples: [
       { label: "#1063", url: "https://github.com/patterns-ai-core/langchainrb/pull/1063" },
       { label: "#1058", url: "https://github.com/patterns-ai-core/langchainrb/pull/1058" },
-      { label: "all 31", url: "https://github.com/patterns-ai-core/langchainrb/pulls?q=is%3Apr+author%3Apcbeingused333+is%3Amerged" },
+      { label: "all 31", url: "https://github.com/patterns-ai-core/langchainrb/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" },
     ],
   },
   {
@@ -238,7 +238,7 @@ const themes: Theme[] = [
     examples: [
       { label: "sure #4278", url: "https://github.com/we-promise/sure/pull/4278" },
       { label: "sure #4247", url: "https://github.com/we-promise/sure/pull/4247" },
-      { label: "all 18", url: "https://github.com/we-promise/sure/pulls?q=is%3Apr+author%3Apcbeingused333+is%3Amerged" },
+      { label: "all 18", url: "https://github.com/we-promise/sure/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" },
     ],
   },
   {
@@ -436,7 +436,7 @@ export default function Home() {
             </div>
           </div>
           <p className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-stone-500">
-            <a href="https://github.com/search?q=author%3Apcbeingused333+is%3Apr&amp;type=pullrequests&amp;s=updated&amp;o=desc" target="_blank" rel="noreferrer" className="font-mono text-xs uppercase tracking-wider hover:text-orange-800 transition-colors">
+            <a href="https://github.com/search?q=author%3Apcbeingused33+is%3Apr&amp;type=pullrequests&amp;s=updated&amp;o=desc" target="_blank" rel="noreferrer" className="font-mono text-xs uppercase tracking-wider hover:text-orange-800 transition-colors">
               all contributions &rarr;
             </a>
             <Link href="/writing/to-dict-audit" className="font-mono text-xs uppercase tracking-wider text-orange-800 hover:text-orange-900 transition-colors">
@@ -505,8 +505,8 @@ export default function Home() {
               <div className="space-y-px bg-stone-200">
                 <ContactRow label="Email" value="alex.castillog33@gmail.com" href="mailto:alex.castillog33@gmail.com" />
                 <ContactRow label="LinkedIn" value="alexcastillogonzalez" href="https://www.linkedin.com/in/alexcastillogonzalez" />
-                <ContactRow label="GitHub" value="pcbeingused333" href="https://github.com/pcbeingused333" />
-                <ContactRow label="CV" value="download PDF" href="https://raw.githubusercontent.com/pcbeingused333/cv/main/Alex_Castillo_Gonzalez_Applied_AI_Engineer_2-page.pdf" />
+                <ContactRow label="GitHub" value="pcbeingused33" href="https://github.com/pcbeingused33" />
+                <ContactRow label="CV" value="download PDF" href="https://raw.githubusercontent.com/pcbeingused33/cv/main/Alex_Castillo_Gonzalez_Applied_AI_Engineer_2-page.pdf" />
                 <ContactRow label="Working from" value="Remote — UTC−4" />
               </div>
             </div>

@@ -342,7 +342,7 @@ async with self._async_lock:
             See the rest of my work
           </Link>
           <a
-            href="https://github.com/search?q=author%3Apcbeingused333+is%3Apr&type=pullrequests&s=updated&o=desc"
+            href="https://github.com/search?q=author%3Apcbeingused33+is%3Apr&type=pullrequests&s=updated&o=desc"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center justify-center px-6 py-3 border border-stone-300 rounded-full text-sm font-medium hover:bg-stone-100 transition-colors"
