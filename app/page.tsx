@@ -15,11 +15,11 @@ type Project = {
 const projects: Project[] = [
   {
     name: "tanda",
-    tagline: "A fleet of coding agents around one shared queue, with a review gate before anything ships.",
+    tagline: "The AI-assisted engineering system behind my open-source work. I built it and I maintain it.",
     description:
-      "A small Python tool, with no dependencies, that runs roles of any agent CLI (Claude Code, opencode, Codex or your own command) around one SQLite queue. A scout fills the queue, builders take one item at a time, a reviewer sends work back or approves it, and the run ends by itself when every scout has finished and nothing is left to claim. Waiting is done by tanda, not by the agents: an agent only starts when there is an item for it, so idle roles cost no tokens. Each role may only set the verdicts it is allowed, an agent that exits without one leaves its item on HOLD for a human, and a local dashboard shows the queue and each item's history.",
+      "Coding agents (Claude Code, opencode, Codex or any CLI) share one SQLite queue: some find bugs users hit in current code, others reproduce and fix them with a failing test, and an independent reviewer re-runs that test before anything is published. I set the rules: only fixes maintainers want, limits per repository, repos that reject AI-assisted work skipped, AI use disclosed in every PR. Each role may only set the verdicts its config allows, an agent that exits without a verdict sends its item to a human, and waiting is done by tanda, not by the agents, so idle roles cost no tokens. A local dashboard shows the queue. Python 3.11+, no dependencies, MIT.",
     highlight:
-      "The open-source work below comes from the in-house version of this setup, a set of shell scripts I run every day; tanda is the clean, general rewrite of it, not yet the thing running in production. Running the in-house one taught me more than building it did. The queue never starves for builders; it starves for good candidates. Auditing a receptive repo module by module, comparing each provider adapter with its siblings, finds far more real bugs than hunting for unclaimed issues, which popular repos close within hours. Most rejected work fails on checks nobody writes down: a renamed repo hiding your own earlier PR, a PR template that asks for something only a human can provide, a project whose purpose is one you should not put your name on. Those checks now run before any code is read, and anything that needs a person (a CLA, a sign-off, a design call) waits for one.",
+      "I track cost, requests, context size and merge rate per run, and change the setup from what the numbers show: moving reviewers to a cheaper model after a side-by-side test cut their cost about 2.5× at nearly the same verdict quality. Running it taught me more than building it did. The queue never starves for builders; it starves for good candidates. Auditing a receptive repo module by module, comparing each provider adapter with its siblings, finds far more real bugs than hunting for unclaimed issues, which popular repos close within hours. Most rejected work fails on checks nobody writes down: a renamed repo hiding your own earlier PR, a PR template that asks for something only a human can provide, a project whose purpose is one you should not put your name on. Those checks now run before any code is read, and anything that needs a person (a CLA, a sign-off, a design call) waits for one.",
     stack: ["Python", "SQLite", "Claude Code", "Agent orchestration", "CLI", "HTML dashboard"],
     github: "https://github.com/pcbeingused33/tanda",
     role: "Design and implementation",
@@ -111,10 +111,10 @@ type Theme = {
 };
 
 const ossStats = [
-  { value: "634", label: "merged pull requests" },
-  { value: "144", label: "projects" },
-  { value: "87%", label: "of decided PRs merged" },
-  { value: "15 h", label: "median time to merge" },
+  { value: "2,289", label: "merged pull requests" },
+  { value: "465+", label: "repositories" },
+  { value: "330+", label: "organizations" },
+  { value: "83%", label: "of decided PRs merged" },
 ];
 
 type CaseStudy = {
@@ -129,13 +129,40 @@ type CaseStudy = {
 
 const caseStudies: CaseStudy[] = [
   {
+    project: "Tailscale",
+    title: "tailscale serve redirects for nested directories",
+    bug: "Requesting a nested directory without the trailing slash redirected to a path that does not exist: /doc/subdir/nested went to /doc/nested/, a 404.",
+    cause: "The relative Location from http.FileServer was prefixed with the mount point, which dropped the parent directories in between.",
+    fix: "Resolve a relative Location against the original request path, in Go, with tests.",
+    impact: "Nested directories served with tailscale serve open instead of 404ing.",
+    links: [{ label: "tailscale #22118", url: "https://github.com/tailscale/tailscale/pull/22118" }],
+  },
+  {
     project: "LiteLLM",
     title: "Streamed calls billed differently from non-streamed ones",
     bug: "A streamed Vertex AI pass-through call cost less than the same call non-streamed.",
-    cause: "The stream builder priced the call without its location, so regional endpoints missed their 10% uplift and custom-priced deployments fell back to list price.",
+    cause: "The stream builder priced the call without its location, so regional endpoints missed their uplift.",
     fix: "The logger prices both modes, including streams cut off midway, with the deployment's location.",
-    impact: "Spend tracking in a 61k★ proxy now matches across streaming and non-streaming.",
+    impact: "Spend tracking in LiteLLM's proxy now matches across streaming and non-streaming.",
     links: [{ label: "litellm #44795", url: "https://github.com/BerriAI/litellm/pull/44795" }],
+  },
+  {
+    project: "ByteDance deer-flow",
+    title: "A tool argument captured by the framework",
+    bug: "A valid MCP tool argument named runtime was dropped before it reached the tool server.",
+    cause: "Two wrappers took LangGraph's ToolRuntime in a parameter named runtime, and ToolNode injects the runtime by that name, so it overwrote the model's value.",
+    fix: "Rename the injected parameter so the tool's own argument passes through.",
+    impact: "MCP tools in deer-flow receive the arguments the model sent.",
+    links: [{ label: "deer-flow #7677", url: "https://github.com/bytedance/deer-flow/pull/7677" }],
+  },
+  {
+    project: "PostHog",
+    title: "Streamed tool calls dropped from analytics",
+    bug: "Providers that omit the index on streamed OpenAI tool calls had their calls merged or dropped.",
+    cause: "The accumulator skipped every streamed tool-call delta whose index was missing.",
+    fix: "Match an index-less delta by its id, or open a new call, instead of skipping it.",
+    impact: "The same bug turned up across the ecosystem; I fixed it in 24 repositories.",
+    links: [{ label: "posthog-python #1091", url: "https://github.com/PostHog/posthog-python/pull/1091" }],
   },
   {
     project: "LLM Tornado",
@@ -143,11 +170,8 @@ const caseStudies: CaseStudy[] = [
     bug: "With Anthropic streaming and Microsoft.Extensions.AI, each parallel tool ran more than once and the follow-up request was rejected.",
     cause: "Every content_block_stop re-yielded all tool calls seen so far (1, then 1+2, then 1+2+3), and the tool-invocation middleware acted on each.",
     fix: "Yield the calls once, at the end of the stream, with the final usage.",
-    impact: "Merged the same day; 87 merged in the repo, including streamed input and cache token counts.",
-    links: [
-      { label: "#205", url: "https://github.com/lofcz/LLMTornado/pull/205" },
-      { label: "#214", url: "https://github.com/lofcz/LLMTornado/pull/214" },
-    ],
+    impact: "Merged the same day; 117 merged in that repo.",
+    links: [{ label: "#205", url: "https://github.com/lofcz/LLMTornado/pull/205" }],
   },
   {
     project: "Haystack (deepset)",
@@ -155,41 +179,26 @@ const caseStudies: CaseStudy[] = [
     bug: "50 expanded queries meant 50 concurrent embedding calls whatever the limit; an asyncio.Lock was shared across event loops.",
     cause: "run_async re-implemented run without its guards, and the test suites only called run.",
     fix: "Restore the limits and per-loop locks, with async tests.",
-    impact: "13 merged across Haystack and its integrations.",
+    impact: "18 merged across deepset's framework.",
     links: [
       { label: "haystack #12662", url: "https://github.com/deepset-ai/haystack/pull/12662" },
       { label: "integrations #3790", url: "https://github.com/deepset-ai/haystack-core-integrations/pull/3790" },
     ],
   },
-  {
-    project: "LangChain.rb",
-    title: "The provider and tool-calling layer",
-    bug: "tool_choice sent in the wrong shape per API, an agent loop that could never stop calling a forced tool, streamed tool calls lost on Ollama, thinking blocks dropped from the tool-use loop.",
-    cause: "Six provider adapters, each translating tool calls its own way.",
-    fix: "One adapter at a time across Anthropic, OpenAI, Gemini, Ollama, Cohere and Mistral.",
-    impact: "31 merged, most the same day.",
-    links: [{ label: "all 31", url: "https://github.com/patterns-ai-core/langchainrb/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" }],
-  },
-  {
-    project: "AgentScope-Java · go-micro",
-    title: "Default models that stop working on a date",
-    bug: "SDKs defaulting to Claude models that Anthropic retires, or already had.",
-    cause: "Hard-coded model IDs, and in AgentScope a context-window table with no Claude 5 entry, so the obvious one-line swap would have resolved the window to 0.",
-    fix: "New default plus the missing table entry, with a test that fails on the old one.",
-    impact: "Merged the same day in both.",
-    links: [
-      { label: "agentscope-java #3670", url: "https://github.com/agentscope-ai/agentscope-java/pull/3670" },
-      { label: "go-micro #5011", url: "https://github.com/micro/go-micro/pull/5011" },
-    ],
-  },
+];
+
+const moreExamples = [
+  { label: "NVIDIA NeMo Agent Toolkit #2523", what: "the profiler missed cached and reasoning tokens reported in nested usage fields", url: "https://github.com/NVIDIA/NeMo-Agent-Toolkit/pull/2523" },
+  { label: "Microsoft semantic-kernel #14700", what: "Google AI embedding requests batched to the API's 100-input limit", url: "https://github.com/microsoft/semantic-kernel/pull/14700" },
+  { label: "Fleet #57838", what: "the script batch page shows an error instead of spinning forever when the batch no longer exists (TypeScript/React)", url: "https://github.com/fleetdm/fleet/pull/57838" },
 ];
 
 const themes: Theme[] = [
   {
     title: "When the LLM provider changes, the code built on it breaks",
-    count: "~12 projects · median ~8 hours to merge",
+    count: "LLM SDKs and the apps built on them",
     what:
-      "Claude 5 and the 1.x Anthropic SDK broke the same few assumptions across about a dozen projects: reading a reply as content[0].text when the first block is now a thinking block, sending a temperature or a forced tool_choice that current models reject with a 400, calling the removed Text Completions API, and model catalogs that did not recognise new or Bedrock model IDs. These merged fastest of anything I sent, because users were hitting them that week.",
+      "Claude 5 and the 1.x Anthropic SDK broke the same few assumptions across many projects: reading a reply as content[0].text when the first block is now a thinking block, sending a temperature or a forced tool_choice that current models reject with a 400, calling the removed Text Completions API, and model catalogs that did not recognise new or Bedrock model IDs. These merged fastest of anything I sent, because users were hitting them that week.",
     examples: [
       { label: "WeKnora #4155", url: "https://github.com/Tencent/WeKnora/pull/4155" },
       { label: "hostedgpt #823", url: "https://github.com/AllYourBot/hostedgpt/pull/823" },
@@ -199,9 +208,9 @@ const themes: Theme[] = [
   },
   {
     title: "Async paths in Haystack that drifted from the sync ones",
-    count: "13 merged in Haystack and its integrations",
+    count: "18 merged across deepset's framework",
     what:
-      "run_async implementations that ran blocking work on the event loop, held an asyncio.Lock across event loops, ignored max_workers, skipped batching or re-wrapped errors the sync path re-raises. These bugs hide from test suites that only call run(). Four of the twelve came from auditing every component's __init__ against to_dict, where a setting silently reverted when a saved pipeline was reloaded.",
+      "run_async implementations that ran blocking work on the event loop, held an asyncio.Lock across event loops, ignored max_workers, skipped batching or re-wrapped errors the sync path re-raises. These bugs hide from test suites that only call run(). Several came from auditing every component's __init__ against to_dict, where a setting silently reverted when a saved pipeline was reloaded.",
     examples: [
       { label: "integrations #3790", url: "https://github.com/deepset-ai/haystack-core-integrations/pull/3790" },
       { label: "haystack #12662", url: "https://github.com/deepset-ai/haystack/pull/12662" },
@@ -210,18 +219,18 @@ const themes: Theme[] = [
   },
   {
     title: "The provider and tool-calling layer of LangChain.rb",
-    count: "31 merged, usually the same day",
+    count: "usually merged the same day",
     what:
       "Fixes across its Anthropic, OpenAI, Gemini, Ollama, Cohere and Mistral adapters: tool_choice sent in the shape each API expects, an agent loop that could never stop calling a forced tool, streamed tool calls lost on Ollama, thinking blocks dropped from the tool-use loop, a migration to the Cohere v2 API, and tool errors handed back to the LLM instead of ending the run.",
     examples: [
       { label: "#1063", url: "https://github.com/patterns-ai-core/langchainrb/pull/1063" },
       { label: "#1058", url: "https://github.com/patterns-ai-core/langchainrb/pull/1058" },
-      { label: "all 31", url: "https://github.com/patterns-ai-core/langchainrb/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" },
+      { label: "all merged", url: "https://github.com/patterns-ai-core/langchainrb/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" },
     ],
   },
   {
     title: "One rare but legitimate input that brings down the whole flow",
-    count: "courrier 11 · perron 4 · icons 2 · LangChain.rb",
+    count: "courrier · perron · LangChain.rb",
     what:
       "An empty choices list, a nil body, a division by zero, a bare % in an email layout — very often inside a rescue or except written to catch a different exception, so the guard was there and still missed. In the courrier mail gem this also meant three new providers and cc/bcc that six providers had been silently dropping.",
     examples: [
@@ -232,20 +241,20 @@ const themes: Theme[] = [
   },
   {
     title: "Flows that break for real users of a Rails app",
-    count: "18 merged in Sure (personal finance, 10k★)",
+    count: "Sure, a personal finance app",
     what:
       "Sure is a full Rails product, not a library, so the bugs are the ones users click into: provider setup from Add Account that bounced back to Settings or hid its own error, buttons that sent the wrong HTTP method, \"Create a bill\" from a transaction rendering Content Missing, and merging a pending duplicate that threw away its attachments, tags and notes.",
     examples: [
       { label: "sure #4278", url: "https://github.com/we-promise/sure/pull/4278" },
       { label: "sure #4247", url: "https://github.com/we-promise/sure/pull/4247" },
-      { label: "all 18", url: "https://github.com/we-promise/sure/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" },
+      { label: "all merged", url: "https://github.com/we-promise/sure/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" },
     ],
   },
   {
     title: "Evaluation metrics that return a wrong number without failing",
-    count: "merged in Opik, Phoenix, pydantic-ai · open in llama-index, deepeval",
+    count: "Opik, Phoenix, pydantic-ai, llama-index",
     what:
-      "Retrieval metrics scoring above 1.0 on rankings with repeated ids, pass@k averaged as pass/fail, a Spearman correlation computed on rankings with duplicates, an eval case that could never fail, and a judge grading binary output it received as one decimal byte per line. The work closest to what I build, and the slowest to land: most of it is still in review.",
+      "Retrieval metrics scoring above 1.0 on rankings with repeated ids, pass@k averaged as pass/fail, a Spearman correlation computed on rankings with duplicates, an eval case that could never fail, and a judge grading binary output it received as one decimal byte per line. The slowest work to land: it needs a maintainer to agree on what the number should be.",
     examples: [
       { label: "opik #8276", url: "https://github.com/comet-ml/opik/pull/8276" },
       { label: "pydantic-ai #7927", url: "https://github.com/pydantic/pydantic-ai/issues/7927" },
@@ -257,11 +266,11 @@ const themes: Theme[] = [
 const lessons = [
   {
     title: "Depth beats spread",
-    what: "Going back to a maintainer who already trusts the work pays more than a first PR somewhere new. LangChain.rb went from 6 merged to 31, and LLM Tornado reached 87.",
+    what: "Going back to maintainers who already trust the work pays more than a first PR somewhere new. LLM Tornado alone reached 117 merged.",
   },
   {
     title: "Timing beats volume",
-    what: "A fix for what a release broke this week merges in hours. The same quality of fix for a long-standing edge case can wait weeks.",
+    what: "A fix for what a release broke this week merges in hours. Volume works against you: maintainers notice how many PRs arrive before they judge their quality, so I cap it per repository.",
   },
   {
     title: "Make it cheap to review",
@@ -275,8 +284,8 @@ export default function Home() {
       <nav className="max-w-5xl mx-auto px-6 md:px-10 pt-8 md:pt-12 flex items-center justify-between text-sm">
         <span className="font-mono text-stone-500 tracking-tight">acg / 2026</span>
         <div className="flex gap-6 text-stone-600">
-          <a href="#work" className="hover:text-stone-900 transition-colors">work</a>
           <a href="#open-source" className="hover:text-stone-900 transition-colors">open source</a>
+          <a href="#work" className="hover:text-stone-900 transition-colors">projects</a>
           <Link href="/writing/to-dict-audit" className="hover:text-stone-900 transition-colors">writing</Link>
           <a href="#about" className="hover:text-stone-900 transition-colors">about</a>
           <a href="#contact" className="hover:text-stone-900 transition-colors">contact</a>
@@ -285,23 +294,24 @@ export default function Home() {
 
       <section className="max-w-5xl mx-auto px-6 md:px-10 pt-24 md:pt-40 pb-24 md:pb-32">
         <p className="font-mono text-xs uppercase tracking-widest text-orange-700 mb-6">
-          Remote &mdash; UTC&minus;4 &mdash; Open to full-time roles
+          Remote &mdash; UTC&minus;4 &mdash; Open to entry-level and junior roles
         </p>
         <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl leading-[1.05] tracking-tight">
-          I ship <em className="italic text-orange-800">LLM features</em>
+          I fix and <em className="italic text-orange-800">ship code</em>
           <br />
-          you can trust in <em className="italic text-orange-800">production</em>.
+          in <em className="italic text-orange-800">other teams&apos;</em> codebases.
         </h1>
         <p className="mt-10 md:mt-12 text-lg md:text-xl text-stone-600 max-w-2xl leading-relaxed">
-          I am Alex, an applied AI engineer working in Python. Most of my recent work is the
-          integration layer between applications and LLM providers: streamed tool calls,
-          token and cost accounting, and code that breaks when a provider changes or retires a
-          model. I fix it upstream, in the SDKs themselves, and I build retrieval and agent
-          systems with the evaluation that decides whether they survive real users.
+          I am Alex, a software engineer. I reproduce the bug a user reported, write a test that
+          fails, make the fix and take it through code review until the maintainers merge it. I
+          work in Python, TypeScript and Ruby, on backends, SDKs, LLM API integrations and web
+          front ends. Since August 2026, maintainers have merged 2,289 of my pull requests in
+          465+ repositories at 330+ organizations. I am looking for an entry-level or junior role
+          where I can do the same work inside one team.
         </p>
         <div className="mt-12 flex flex-col sm:flex-row gap-4">
-          <a href="#work" className="inline-flex items-center justify-center px-6 py-3 bg-stone-900 text-stone-50 rounded-full text-sm font-medium hover:bg-orange-800 transition-colors">
-            See my work
+          <a href="#open-source" className="inline-flex items-center justify-center px-6 py-3 bg-stone-900 text-stone-50 rounded-full text-sm font-medium hover:bg-orange-800 transition-colors">
+            See my open-source work
           </a>
           <a href="#contact" className="inline-flex items-center justify-center px-6 py-3 border border-stone-300 rounded-full text-sm font-medium hover:bg-stone-100 transition-colors">
             Get in touch
@@ -309,15 +319,120 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="work" className="border-t border-stone-200">
+      <section id="open-source" className="border-t border-stone-200 bg-stone-100">
         <div className="max-w-5xl mx-auto px-6 md:px-10 py-24 md:py-32">
           <div className="grid md:grid-cols-[1fr_2fr] gap-12 mb-16">
             <div>
               <p className="font-mono text-xs uppercase tracking-widest text-stone-500">01</p>
-              <h2 className="font-serif text-3xl md:text-4xl mt-3 leading-tight">Selected work</h2>
+              <h2 className="font-serif text-3xl md:text-4xl mt-3 leading-tight">Open source</h2>
             </div>
             <p className="text-stone-600 text-lg leading-relaxed self-end">
-              Every repo is public and every demo is one click, no signup. Read the code.
+              Fixes to other teams&apos; codebases, reviewed and merged by their maintainers, each
+              with a regression test that fails without the fix. 100+ of the repositories have
+              over 10k&#9733;: Tailscale, ByteDance&apos;s deer-flow, RAGFlow, LiteLLM, Remotion, bat,
+              Payload CMS, Symfony, MLflow and Haystack. Most merges by company: Microsoft 33
+              (semantic-kernel, PyRIT, playwright-dotnet), PostHog 32, Temporal 30, Redis 25,
+              Sentry 23, NVIDIA 21. The four best contributions first, then more examples and the
+              patterns the work falls into.
+            </p>
+          </div>
+          <dl className="grid grid-cols-2 md:grid-cols-4 gap-px bg-stone-200 mb-px">
+            {ossStats.map((st) => (
+              <div key={st.label} className="bg-white px-6 py-6">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-stone-500">{st.label}</dt>
+                <dd className="font-serif text-3xl md:text-4xl mt-2 text-orange-800">{st.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="space-y-px bg-stone-200 mb-16">
+            {caseStudies.map((c) => (
+              <article key={c.title} className="bg-white py-8 px-6 md:px-10">
+                <p className="font-mono text-xs uppercase tracking-wider text-orange-800">{c.project}</p>
+                <h3 className="font-serif text-xl md:text-2xl leading-snug text-stone-900 mt-1">{c.title}</h3>
+                <dl className="mt-4 grid md:grid-cols-[90px_1fr] gap-x-6 gap-y-2 max-w-3xl text-[15px]">
+                  {([["Bug", c.bug], ["Cause", c.cause], ["Fix", c.fix], ["Impact", c.impact]] as const).map(([k, v]) => (
+                    <div key={k} className="contents">
+                      <dt className="font-mono text-xs uppercase tracking-wider text-stone-500 pt-1">{k}</dt>
+                      <dd className="text-stone-700 leading-relaxed">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {c.links.map((e) => (
+                    <a key={e.url} href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs px-2.5 py-1 border border-stone-300 rounded-full text-stone-600 hover:text-orange-800 hover:border-orange-800/40 transition-colors">
+                      {e.label}
+                    </a>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+          <h3 className="font-mono text-xs uppercase tracking-widest text-stone-500 mb-6">More examples</h3>
+          <ul className="space-y-3 mb-16 max-w-3xl text-[15px]">
+            {moreExamples.map((e) => (
+              <li key={e.url} className="text-stone-700 leading-relaxed">
+                <a href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs px-2.5 py-1 mr-2 border border-stone-300 rounded-full text-stone-600 hover:text-orange-800 hover:border-orange-800/40 transition-colors">
+                  {e.label}
+                </a>
+                {e.what}
+              </li>
+            ))}
+          </ul>
+          <h3 className="font-mono text-xs uppercase tracking-widest text-stone-500 mb-6">Patterns</h3>
+          <div className="space-y-px bg-stone-200">
+            {themes.map((t) => (
+              <article key={t.title} className="bg-white py-8 px-6 md:px-10">
+                <h3 className="font-serif text-xl md:text-2xl leading-snug text-stone-900">{t.title}</h3>
+                <p className="mt-1 font-mono text-xs text-stone-500">{t.count}</p>
+                <p className="mt-3 text-stone-700 leading-relaxed max-w-2xl text-[15px]">{t.what}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {t.examples.map((e) => (
+                    <a key={e.url} href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs px-2.5 py-1 border border-stone-300 rounded-full text-stone-600 hover:text-orange-800 hover:border-orange-800/40 transition-colors">
+                      {e.label}
+                    </a>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="mt-16">
+            <h3 className="font-mono text-xs uppercase tracking-widest text-stone-500">What I learned</h3>
+            <div className="mt-6 grid md:grid-cols-3 gap-8">
+              {lessons.map((l) => (
+                <div key={l.title}>
+                  <p className="font-serif text-xl text-stone-900">{l.title}</p>
+                  <p className="mt-2 text-stone-600 leading-relaxed text-[15px]">{l.what}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-stone-500">
+            <a href="/merge-log.html" className="font-mono text-xs uppercase tracking-wider hover:text-orange-800 transition-colors">
+              merge log: every merged PR &rarr;
+            </a>
+            <a href="https://github.com/search?q=author%3Apcbeingused33+is%3Apr&amp;type=pullrequests&amp;s=updated&amp;o=desc" target="_blank" rel="noreferrer" className="font-mono text-xs uppercase tracking-wider hover:text-orange-800 transition-colors">
+              all contributions &rarr;
+            </a>
+            <Link href="/writing/to-dict-audit" className="font-mono text-xs uppercase tracking-wider text-orange-800 hover:text-orange-900 transition-colors">
+              write-up: the pipeline you load is not the pipeline you saved &rarr;
+            </Link>
+            <Link href="/writing/haystack-async-concurrency" className="font-mono text-xs uppercase tracking-wider text-orange-800 hover:text-orange-900 transition-colors">
+              write-up: four concurrency bugs on Haystack&apos;s async path &rarr;
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <section id="work" className="border-t border-stone-200">
+        <div className="max-w-5xl mx-auto px-6 md:px-10 py-24 md:py-32">
+          <div className="grid md:grid-cols-[1fr_2fr] gap-12 mb-16">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-stone-500">02</p>
+              <h2 className="font-serif text-3xl md:text-4xl mt-3 leading-tight">Projects</h2>
+            </div>
+            <p className="text-stone-600 text-lg leading-relaxed self-end">
+              tanda first: the system behind the open-source work. Every repo is public and
+              every demo is one click, no signup.
             </p>
           </div>
           <div className="space-y-px bg-stone-200">
@@ -362,93 +477,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="open-source" className="border-t border-stone-200 bg-stone-100">
-        <div className="max-w-5xl mx-auto px-6 md:px-10 py-24 md:py-32">
-          <div className="grid md:grid-cols-[1fr_2fr] gap-12 mb-16">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-stone-500">02</p>
-              <h2 className="font-serif text-3xl md:text-4xl mt-3 leading-tight">Open source</h2>
-            </div>
-            <p className="text-stone-600 text-lg leading-relaxed self-end">
-              Fixes to other people&apos;s codebases, reviewed by their maintainers, mostly in the
-              layer between applications and LLM providers. Each ships a regression test that
-              fails without the fix. Five case studies first, then the six patterns the work
-              falls into.
-            </p>
-          </div>
-          <dl className="grid grid-cols-2 md:grid-cols-4 gap-px bg-stone-200 mb-px">
-            {ossStats.map((st) => (
-              <div key={st.label} className="bg-white px-6 py-6">
-                <dt className="font-mono text-[10px] uppercase tracking-wider text-stone-500">{st.label}</dt>
-                <dd className="font-serif text-3xl md:text-4xl mt-2 text-orange-800">{st.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="space-y-px bg-stone-200 mb-16">
-            {caseStudies.map((c) => (
-              <article key={c.title} className="bg-white py-8 px-6 md:px-10">
-                <p className="font-mono text-xs uppercase tracking-wider text-orange-800">{c.project}</p>
-                <h3 className="font-serif text-xl md:text-2xl leading-snug text-stone-900 mt-1">{c.title}</h3>
-                <dl className="mt-4 grid md:grid-cols-[90px_1fr] gap-x-6 gap-y-2 max-w-3xl text-[15px]">
-                  {([["Bug", c.bug], ["Cause", c.cause], ["Fix", c.fix], ["Impact", c.impact]] as const).map(([k, v]) => (
-                    <div key={k} className="contents">
-                      <dt className="font-mono text-xs uppercase tracking-wider text-stone-500 pt-1">{k}</dt>
-                      <dd className="text-stone-700 leading-relaxed">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {c.links.map((e) => (
-                    <a key={e.url} href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs px-2.5 py-1 border border-stone-300 rounded-full text-stone-600 hover:text-orange-800 hover:border-orange-800/40 transition-colors">
-                      {e.label}
-                    </a>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-          <h3 className="font-mono text-xs uppercase tracking-widest text-stone-500 mb-6">Patterns</h3>
-          <div className="space-y-px bg-stone-200">
-            {themes.map((t) => (
-              <article key={t.title} className="bg-white py-8 px-6 md:px-10">
-                <h3 className="font-serif text-xl md:text-2xl leading-snug text-stone-900">{t.title}</h3>
-                <p className="mt-1 font-mono text-xs text-stone-500">{t.count}</p>
-                <p className="mt-3 text-stone-700 leading-relaxed max-w-2xl text-[15px]">{t.what}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {t.examples.map((e) => (
-                    <a key={e.url} href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs px-2.5 py-1 border border-stone-300 rounded-full text-stone-600 hover:text-orange-800 hover:border-orange-800/40 transition-colors">
-                      {e.label}
-                    </a>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="mt-16">
-            <h3 className="font-mono text-xs uppercase tracking-widest text-stone-500">What I learned</h3>
-            <div className="mt-6 grid md:grid-cols-3 gap-8">
-              {lessons.map((l) => (
-                <div key={l.title}>
-                  <p className="font-serif text-xl text-stone-900">{l.title}</p>
-                  <p className="mt-2 text-stone-600 leading-relaxed text-[15px]">{l.what}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <p className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-stone-500">
-            <a href="https://github.com/search?q=author%3Apcbeingused33+is%3Apr&amp;type=pullrequests&amp;s=updated&amp;o=desc" target="_blank" rel="noreferrer" className="font-mono text-xs uppercase tracking-wider hover:text-orange-800 transition-colors">
-              all contributions &rarr;
-            </a>
-            <Link href="/writing/to-dict-audit" className="font-mono text-xs uppercase tracking-wider text-orange-800 hover:text-orange-900 transition-colors">
-              write-up: the pipeline you load is not the pipeline you saved &rarr;
-            </Link>
-            <Link href="/writing/haystack-async-concurrency" className="font-mono text-xs uppercase tracking-wider text-orange-800 hover:text-orange-900 transition-colors">
-              write-up: four concurrency bugs on Haystack&apos;s async path &rarr;
-            </Link>
-          </p>
-        </div>
-      </section>
-
       <section id="about" className="border-t border-stone-200">
         <div className="max-w-5xl mx-auto px-6 md:px-10 py-24 md:py-32 grid md:grid-cols-[1fr_2fr] gap-12">
           <div>
@@ -458,9 +486,9 @@ export default function Home() {
           <div className="space-y-6 text-stone-700 text-lg leading-relaxed">
             <p>
               I started programming on my own, then went through Le Wagon&apos;s fullstack
-              bootcamp, did a three-month internship at <strong className="font-medium">Oesia</strong> building
-              an internal document-management system, and spent some time teaching Ruby to
-              other students.
+              bootcamp, worked as a fullstack developer at <strong className="font-medium">TECNOBIT (Grupo Oes&iacute;a)</strong>{" "}
+              on an internal Rails application, and taught a Le Wagon bootcamp cohort Ruby, Rails,
+              SQL and JavaScript.
             </p>
             <p>
               In 2025 I moved my business from Spain to Toronto on my own: leased premises in
@@ -474,16 +502,16 @@ export default function Home() {
               with everything else.
             </p>
             <p>
-              Most of my recent work is the <strong className="font-medium">layer between applications and LLM providers</strong>:
-              streamed tool calls, token and cost accounting, and the code that breaks when a
-              provider changes or retires a model. I fix it upstream, where everyone gets the fix,
-              with a fleet of coding agents I built and run every day (tanda, above, is its public rewrite), and a reviewer
-              in front of everything it publishes. I treat AI output the way I treat my own: measured,
-              not assumed.
+              Since August 2026 most of my work has been <strong className="font-medium">open source</strong>:
+              fixing bugs users hit in other teams&apos; code, in Python, TypeScript, Ruby and, when a
+              fix needs it, Go, C# or Java. I do it with tanda, an AI-assisted engineering system I
+              built and maintain, which puts every change through an independent review before it
+              is published, and every PR discloses the AI use. I treat AI output the way I treat my
+              own: measured, not assumed.
             </p>
             <p>
               I work fully remote on <strong className="font-medium">UTC&minus;4</strong>, overlapping with
-              North American hours, from Santo Domingo. Spanish native, professional English.
+              North American hours, from Santo Domingo. Spanish and Catalan native, professional English.
             </p>
           </div>
         </div>
@@ -498,15 +526,15 @@ export default function Home() {
             </div>
             <div>
               <p className="text-stone-700 text-lg leading-relaxed mb-12">
-                I am looking for a full-time remote engineering role building with LLMs.
-                If that is what you are hiring for, send me a short note &mdash; I usually reply
-                within a day.
+                I am looking for an entry-level or junior software engineering role, remote, where
+                I can do the same work inside one team. If that is what you are hiring for, send me
+                a short note &mdash; I usually reply within a day.
               </p>
               <div className="space-y-px bg-stone-200">
                 <ContactRow label="Email" value="alex.castillog33@gmail.com" href="mailto:alex.castillog33@gmail.com" />
                 <ContactRow label="LinkedIn" value="alexcastillogonzalez" href="https://www.linkedin.com/in/alexcastillogonzalez" />
                 <ContactRow label="GitHub" value="pcbeingused33" href="https://github.com/pcbeingused33" />
-                <ContactRow label="CV" value="download PDF" href="https://raw.githubusercontent.com/pcbeingused33/cv/main/Alex_Castillo_Gonzalez_Applied_AI_Engineer_2-page.pdf" />
+                <ContactRow label="CV" value="download PDF" href="https://raw.githubusercontent.com/pcbeingused33/cv/main/Alex_Castillo_Gonzalez_Software_Engineer_2-page.pdf" />
                 <ContactRow label="Working from" value="Remote — UTC−4" />
               </div>
             </div>

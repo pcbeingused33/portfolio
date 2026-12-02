@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 // card at all, and the portfolio link is shared more often than any single page.
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Alex Castillo González — Applied AI Engineer (Python, LLM)";
+export const alt = "Alex Castillo González — Software Engineer (Python, TypeScript, Ruby)";
 
 export default function Image() {
   return new ImageResponse(
@@ -25,7 +25,7 @@ export default function Image() {
             Alex Castillo González
           </div>
           <div style={{ fontSize: 38, color: "#57534e", marginTop: 24 }}>
-            Applied AI Engineer · Python / LLM
+            Software Engineer · Python / TypeScript / Ruby
           </div>
           <div
             style={{
@@ -35,9 +35,9 @@ export default function Image() {
               marginTop: 40,
             }}
           >
-            RAG over regulated text with citations you can check, agents on AWS,
-            and the evaluation layer that decides whether either survives real
-            users.
+            I fix and ship code in other teams&apos; codebases: reproduce the
+            bug, write a failing test, fix it and take it through review until
+            it is merged.
           </div>
         </div>
 
@@ -51,7 +51,7 @@ export default function Image() {
             paddingTop: 28,
           }}
         >
-          <div>634 merged fixes in LLM SDKs and frameworks</div>
+          <div>2,289 merged open-source pull requests</div>
           <div>Remote · UTC−4</div>
         </div>
       </div>

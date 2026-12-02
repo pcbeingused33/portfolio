@@ -67,7 +67,7 @@ export default function Image() {
           }}
         >
           <div>Alex Castillo González</div>
-          <div>Applied AI Engineer · Python / LLM</div>
+          <div>Software Engineer · Python / TypeScript / Ruby</div>
         </div>
       </div>
     ),

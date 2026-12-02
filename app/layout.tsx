@@ -22,11 +22,11 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const title = "Alex Castillo González — Applied AI Engineer (Python, LLM)";
+const title = "Alex Castillo González — Software Engineer (Python, TypeScript, Ruby)";
 const description =
-  "Applied AI engineer working in Python: RAG over regulatory text with citations you " +
-  "can check, agents, and the evaluation and failure handling that decide whether an " +
-  "LLM feature survives real users. Remote, UTC−4. Open to full-time roles.";
+  "I fix and ship code in other teams' codebases: reproduce the bug, write a failing " +
+  "test, fix it and take it through review until it is merged. 2,289 merged open-source " +
+  "pull requests in 465+ repositories. Remote, UTC−4. Looking for an entry-level or junior role.";
 
 export const metadata: Metadata = {
   // Required for og:image to resolve to an absolute URL. LinkedIn drops the
