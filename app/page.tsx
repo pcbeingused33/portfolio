@@ -111,10 +111,10 @@ type Theme = {
 };
 
 const ossStats = [
-  { value: "2,289", label: "merged pull requests" },
-  { value: "465+", label: "repositories" },
-  { value: "330+", label: "organizations" },
-  { value: "83%", label: "of decided PRs merged" },
+  { value: "3,019", label: "merged pull requests" },
+  { value: "588", label: "repositories" },
+  { value: "413", label: "organizations" },
+  { value: "85%", label: "of decided PRs merged" },
 ];
 
 type CaseStudy = {
@@ -305,8 +305,8 @@ export default function Home() {
           I am Alex, a software engineer. I reproduce the bug a user reported, write a test that
           fails, make the fix and take it through code review until the maintainers merge it. I
           work in Python, TypeScript and Ruby, on backends, SDKs, LLM API integrations and web
-          front ends. Since August 2026, maintainers have merged 2,289 of my pull requests in
-          465+ repositories at 330+ organizations. I am looking for an entry-level or junior role
+          front ends. Since August 2026, maintainers have merged 3,019 of my pull requests in
+          588 repositories at 413 organizations. I am looking for an entry-level or junior role
           where I can do the same work inside one team.
         </p>
         <div className="mt-12 flex flex-col sm:flex-row gap-4">
@@ -328,7 +328,7 @@ export default function Home() {
             </div>
             <p className="text-stone-600 text-lg leading-relaxed self-end">
               Fixes to other teams&apos; codebases, reviewed and merged by their maintainers, each
-              with a regression test that fails without the fix. 100+ of the repositories have
+              with a regression test that fails without the fix. 118 of the repositories have
               over 10k&#9733;: Tailscale, ByteDance&apos;s deer-flow, RAGFlow, LiteLLM, Remotion, bat,
               Payload CMS, Symfony, MLflow and Haystack. Most merges by company: Microsoft 33
               (semantic-kernel, PyRIT, playwright-dotnet), PostHog 32, Temporal 30, Redis 25,
