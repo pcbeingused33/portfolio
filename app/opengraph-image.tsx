@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 // card at all, and the portfolio link is shared more often than any single page.
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Alex Castillo González — Software Engineer (Python, TypeScript, Ruby)";
+export const alt = "Alex Castillo González — Junior full-stack developer";
 
 export default function Image() {
   return new ImageResponse(
@@ -25,7 +25,7 @@ export default function Image() {
             Alex Castillo González
           </div>
           <div style={{ fontSize: 38, color: "#57534e", marginTop: 24 }}>
-            Software Engineer · Python / TypeScript / Ruby
+            Junior full-stack developer
           </div>
           <div
             style={{
@@ -35,9 +35,8 @@ export default function Image() {
               marginTop: 40,
             }}
           >
-            I fix and ship code in other teams&apos; codebases: reproduce the
-            bug, write a failing test, fix it and take it through review until
-            it is merged.
+            I build and deploy web applications with Python, TypeScript, React and
+            Ruby on Rails.
           </div>
         </div>
 
@@ -51,8 +50,8 @@ export default function Image() {
             paddingTop: 28,
           }}
         >
-          <div>4,315 merged open-source pull requests</div>
-          <div>Remote · UTC−4</div>
+          <div>Open to internships and junior roles</div>
+          <div>Remote or Santo Domingo</div>
         </div>
       </div>
     ),

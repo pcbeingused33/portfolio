@@ -22,11 +22,10 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const title = "Alex Castillo González — Software Engineer (Python, TypeScript, Ruby)";
+const title = "Alex Castillo González — Junior full-stack developer";
 const description =
-  "I fix and ship code in other teams' codebases: reproduce the bug, write a failing " +
-  "test, fix it and take it through review until it is merged. 4,315 merged open-source " +
-  "pull requests in 712 repositories. Remote, UTC−4. Looking for an entry-level or junior role.";
+  "I build and deploy web applications with Python, TypeScript, React and Ruby on Rails. " +
+  "Looking for an internship, trainee or junior role, remote or in Santo Domingo.";
 
 export const metadata: Metadata = {
   // Required for og:image to resolve to an absolute URL. LinkedIn drops the

@@ -1,569 +1,297 @@
 import Link from "next/link";
 
+const CV_EN =
+  "https://raw.githubusercontent.com/pcbeingused33/cv/main/Alex_Castillo_Gonzalez_Software_Developer_1-page.pdf";
+const CV_ES =
+  "https://raw.githubusercontent.com/pcbeingused33/cv/main/Alex_Castillo_Gonzalez_Desarrollador_1-pagina_ES.pdf";
+
 type Project = {
   name: string;
-  tagline: string;
   description: string;
-  highlight?: string;
+  detail?: string;
   stack: string[];
-  github?: string;
+  github: string;
   demo?: string;
-  link?: string;
-  role: string;
 };
 
 const projects: Project[] = [
   {
-    name: "tanda",
-    tagline: "The AI-assisted engineering system behind my open-source work. I built it and I maintain it.",
-    description:
-      "Coding agents (Claude Code, opencode, Codex or any CLI) share one SQLite queue: some find bugs users hit in current code, others reproduce and fix them with a failing test, and an independent reviewer re-runs that test before anything is published. I set the rules: only fixes maintainers want, limits per repository, repos that reject AI-assisted work skipped, AI use disclosed in every PR. Each role may only set the verdicts its config allows, an agent that exits without a verdict sends its item to a human, and waiting is done by tanda, not by the agents, so idle roles cost no tokens. A local dashboard shows the queue. Python 3.11+, no dependencies, MIT.",
-    highlight:
-      "I track cost, requests, context size and merge rate per run, and change the setup from what the numbers show: moving reviewers to a cheaper model after a side-by-side test cut their cost about 2.5× at nearly the same verdict quality. Running it taught me more than building it did. The queue never starves for builders; it starves for good candidates. Auditing a receptive repo module by module, comparing each provider adapter with its siblings, finds far more real bugs than hunting for unclaimed issues, which popular repos close within hours. Most rejected work fails on checks nobody writes down: a renamed repo hiding your own earlier PR, a PR template that asks for something only a human can provide, a project whose purpose is one you should not put your name on. Those checks now run before any code is read, and anything that needs a person (a CLA, a sign-off, a design call) waits for one.",
-    stack: ["Python", "SQLite", "Claude Code", "Agent orchestration", "CLI", "HTML dashboard"],
-    github: "https://github.com/pcbeingused33/tanda",
-    role: "Design and implementation",
-  },
-  {
-    name: "llm-drift-lint",
-    tagline: "A linter for LLM API calls that break when a provider changes or retires a model.",
-    description:
-      "Static checks for Python code that calls the Anthropic, OpenAI and Gemini SDKs. It finds the calls, resolves the model id when it is a literal or a constant, and checks each call against what that model accepts today: sampling parameters newer models reject, reading content[0].text when the first block is now a thinking block, a forced tool_choice under thinking, a default model past its shutdown date on OpenAI, the Claude API, the Gemini API or Vertex. An upcoming retirement is a warning and a passed one is an error, and every message links the page the date comes from.",
-    highlight:
-      "Every rule comes from a bug I fixed upstream, and the test corpus holds the real files from those fixes as they were just before and just after, with the findings a correct linter must report. False positives count as bugs: when a rule cannot tell which model a call uses, it stays silent. On sixteen large code bases (langchain, llama_index, crewAI, dspy, agno, semantic-kernel and others) the first six rules reported exactly two findings, and both were real bugs. The newer rules came out of the same loop: a pattern that keeps turning up in fixes becomes a rule, and the rule then finds the next repos to fix.",
-    stack: ["Python", "Static analysis", "AST", "CLI", "pytest", "GitHub Actions"],
-    github: "https://github.com/pcbeingused33/llm-drift-lint",
-    role: "Rules, model tables, test corpus",
-  },
-  {
     name: "Weather-Aware Truck Routing",
-    tagline: "The safest truck route, judged by the forecast for the hour the truck reaches each point.",
     description:
-      "A React + Django app built as a full-stack take-home. It asks Valhalla for three truck routes with the real gross weight, so roads with weight limits are respected, samples each route every 10, 25 or 50 miles, and gives every checkpoint an ETA from the router's own maneuver timings. Each checkpoint reads the hourly wind, rain and snow forecast for that ETA and gets a risk level from the brief's thresholds plus load rules: strong wind with a heavy load becomes Severe or No Travel. Routes are ranked by No Travel, Severe and High miles, then average risk, then travel time, and the map colours the chosen route by risk next to a 0–48 h forecast heatmap of the corridor.",
-    highlight:
-      "Most of the judgment went into edge cases the brief left open. Its ranges share endpoints, so a value on a boundary goes to the higher band, because this is a safety tool; a stretch between two checkpoints takes the worse of the two, since over-counting dangerous miles is safer than under-counting them. The free services pushed back too: Open-Meteo rate-limits the shared IP of a free Render instance, so on a 429 the backend asks the browser to fetch the forecast points itself and send them back, and the ranking still runs on the server. The rules are pure functions with table-driven tests.",
-    stack: ["React", "TypeScript", "MapLibre GL", "Django", "Python", "Valhalla", "Open-Meteo", "Render", "GitHub Actions", "pytest"],
+      "Recommends the safest of three truck routes using the forecast for the hour the truck reaches each point.",
+    detail:
+      "When the free weather service limits the server, the browser fetches the forecast instead, so the app keeps working.",
+    stack: ["React", "TypeScript", "Django", "Docker", "pytest"],
     github: "https://github.com/pcbeingused33/weather-truck-routing",
     demo: "https://weather-truck-routing-p4iz.onrender.com",
-    role: "Design, full build, deployment",
+  },
+  {
+    name: "Docs Lite",
+    description: "A document editor with file import and sharing by role.",
+    detail:
+      "Permissions are checked on the server. If two people edit at once, the second is asked what to do instead of overwriting the first.",
+    stack: ["React", "TypeScript", "Express", "PostgreSQL", "Vitest"],
+    github: "https://github.com/pcbeingused33/docs-lite",
+    demo: "https://docs-lite-mc84.onrender.com",
   },
   {
     name: "Business Ops Agent",
-    tagline: "An agent that can only act through a protocol, and a harness that scores how it acts.",
     description:
-      "An MCP server exposing a small business's operations — catalog, booking capacity, stock, catering quotes, orders — as tools any MCP client can call: Claude Desktop, Cursor, or the LangGraph agent that ships with it. The agent holds no business rules; it does not know the catering minimum, because the quoting tool tells it. Add a tool to the server and the agent can use it with no change on the agent side. It runs on AWS Lambda behind a public Function URL, backed by DynamoDB, with the infrastructure in Terraform and a deploy on every push to main.",
-    highlight:
-      "The evaluation scores the trajectory, not the answer — which tools were called, in what order, with what arguments, and whether every figure in the reply traces back to a tool result. That last check needs no judge model: pull the numbers out of the answer and confirm they appear in something a tool returned. It stays correct when an invented number happens to be right, because the question is whether the agent looked it up. It caught the agent claiming \"I don't have that information\" with zero tool calls, and caught it intermittently — the same case passed the run before, which is why the harness can repeat a scenario. Worth saying plainly: my scorer was wrong four times before it was right, and the first draft blamed the agent for its own bugs.",
-    stack: ["Python", "MCP", "LangGraph", "Groq", "AWS Lambda", "DynamoDB", "Terraform", "Docker", "GitHub Actions", "Streamlit", "pytest"],
+      "Lets an AI assistant check a small business's catalog, stock and bookings, and prepare quotes and orders.",
+    detail:
+      "The business rules live in the server, so the assistant asks for a price instead of making one up.",
+    stack: ["Python", "MCP", "AWS Lambda", "DynamoDB", "Terraform"],
     github: "https://github.com/pcbeingused33/mcp-business-agent",
-    demo: "https://mcp-business-agent-8wawhyaqt2flfixqj8dpnk.streamlit.app",
-    role: "Protocol server, agent, evaluation harness, deployment",
   },
   {
-    name: "Ask the GDPR",
-    tagline: "Answers over regulation, citing the provision — not the page.",
+    name: "tanda",
+    description: "Coordinates several AI coding agents around one shared queue.",
+    detail: "A separate agent re-tests new fixes, and anything unclear waits for a person.",
+    stack: ["Python", "SQLite"],
+    github: "https://github.com/pcbeingused33/tanda",
+  },
+  {
+    name: "llm-drift-lint",
     description:
-      "A Retrieval-Augmented Generation assistant over the full text of the GDPR. Legal text imposes a constraint generic RAG ignores: nobody looks up page 14 of a regulation, they look up Article 17(1), and the page a provision lands on is an artefact of typesetting. So the corpus is not a PDF — a builder parses the Official Journal text from EUR-Lex into 414 provisions that carry their article, paragraph and chapter as metadata, and those travel with every chunk into the vector store. Ships in two modes behind one flag: an in-memory FAISS demo on a free 1 GB container with no database, and a pgvector-backed production path.",
-    highlight:
-      "An assistant over legal text fails in an unusual direction. A miss announces itself — the user reads a vague answer and goes to the source. An invention is fluent, confident, and indistinguishable from a correct answer; attach a citation the model reasoned its way to rather than read, and it becomes more convincing, not less. So the harness measures refusal, not just recall: seven questions the Regulation does not answer but every model has read about — adequacy decisions by country, the wording of the standard contractual clauses, Schrems II, a CCPA penalty. Retrieval is scored on the cited provision rather than on matching text, which is stricter and removes the chunk-boundary false misses the old substring ground truth suffered. The measured failure is specific and worth naming: the right article, the wrong paragraph. Asked which administrative fine is the maximum, retrieval surfaces Article 83(4) first — the lower tier — with 83(5) third. The answer comes out grounded, because the agent reads all four passages, and the citation shown beside it is still the wrong paragraph, which is the exact failure the project exists to prevent. Sibling paragraphs share vocabulary and sit close together in embedding space, so a bi-encoder blurs the difference between a 10 million ceiling and a 20 million one; reranking is the next move.",
-    stack: ["Python", "LangChain", "LangGraph", "Groq", "FAISS", "pgvector", "Evals", "Streamlit", "Docker", "GitHub Actions", "pytest"],
-    github: "https://github.com/pcbeingused33/rag-chatbot-portfolio",
-    demo: "https://rag-chatbot-demo-0.streamlit.app",
-    role: "Corpus construction, retrieval pipeline, evaluation, deployment",
-  },
-  {
-    name: "ragcite",
-    tagline: "The measurement layer of the two projects above, extracted into a library.",
-    description:
-      "Retrieval metrics, citation grounding, abstention scoring and tool-trajectory scoring, generalized out of the two harnesses above into a standalone package. It imports no LangChain, no vector store and no LLM client: you bring the retriever and, for abstention, the judge, and ragcite scores what they return. That constraint is the design — an eval library that owns your retrieval stack can only measure the stack it owns. Retrieval and grounding need no model at all, so they are deterministic and free to run on every commit, and a --min-hit-at-1 flag turns a run into a CI gate that exits non-zero on a regression. Without a threshold flag it always exits 0: a report, not a gate, by default.",
-    highlight:
-      "The claim worth checking is that it was extracted from a production harness rather than written to look like one, so the example asserts it. It builds one FAISS index over the real GDPR corpus and scores the same 25 questions twice — once through ragcite, once through the original project's own independent metrics code — and exits non-zero if the two disagree. Sharing the index is the point: any difference can then only come from the scoring rule. They match exactly, hit@1 13/25, recall@k 17/25, MRR 0.59, which are the numbers that project prints for itself. It also refuses to run when the judge model and the model under test are the same, because that is a mistake I made and shipped: my own harness spent weeks marking a model as its own examiner before I noticed.",
-    stack: ["Python", "Evals", "CLI", "pytest", "GitHub Actions"],
-    github: "https://github.com/pcbeingused33/ragcite",
-    role: "Library, CLI, evaluation design",
-  },
-  {
-    name: "AI Website Chatbot Widget",
-    tagline: "An embeddable assistant that answers for a business 24/7.",
-    description:
-      "A drop-in chat widget for small-business websites. It answers customer questions — menu, hours, location, FAQs — grounded only in the business's own information, so it does not invent details. Reusable for any client by editing a single config file.",
-    stack: ["Next.js", "React", "TypeScript", "Tailwind", "Groq", "Vercel"],
-    github: "https://github.com/pcbeingused33/ai-chat-widget",
-    demo: "https://ai-chat-widget-five-ashen.vercel.app",
-    role: "Design, full build, deployment",
-  },
-  {
-    name: "Semantic Recommender",
-    tagline: "Recommendations from embeddings, not hand-written rules.",
-    description:
-      "A recommendation engine built on vector embeddings with a feedback loop that refines results over time. Designed as a reusable backend for content platforms and e-commerce that have outgrown rule-based filters.",
-    stack: ["Python", "Embeddings", "pgvector", "PostgreSQL"],
-    github: "https://github.com/pcbeingused33/semantic-recommender",
-    role: "End-to-end implementation",
+      "Finds calls to AI models that will break because the provider changed or retired a model.",
+    detail: "Its rules come from real bugs.",
+    stack: ["Python", "Static analysis", "pytest"],
+    github: "https://github.com/pcbeingused33/llm-drift-lint",
   },
 ];
 
-type Theme = {
-  title: string;
-  count: string;
-  what: string;
-  examples: { label: string; url: string }[];
-};
-
-const ossStats = [
-  { value: "4,315", label: "merged pull requests" },
-  { value: "712", label: "repositories" },
-  { value: "474", label: "organizations" },
-  { value: "85%", label: "of decided PRs merged" },
-];
-
-type CaseStudy = {
-  project: string;
-  title: string;
-  bug: string;
-  cause: string;
-  fix: string;
-  impact: string;
-  links: { label: string; url: string }[];
-};
-
-const caseStudies: CaseStudy[] = [
+const jobs = [
   {
-    project: "Tailscale",
-    title: "tailscale serve redirects for nested directories",
-    bug: "Requesting a nested directory without the trailing slash redirected to a path that does not exist: /doc/subdir/nested went to /doc/nested/, a 404.",
-    cause: "The relative Location from http.FileServer was prefixed with the mount point, which dropped the parent directories in between.",
-    fix: "Resolve a relative Location against the original request path, in Go, with tests.",
-    impact: "Nested directories served with tailscale serve open instead of 404ing.",
-    links: [{ label: "tailscale #22118", url: "https://github.com/tailscale/tailscale/pull/22118" }],
-  },
-  {
-    project: "LiteLLM",
-    title: "Streamed calls billed differently from non-streamed ones",
-    bug: "A streamed Vertex AI pass-through call cost less than the same call non-streamed.",
-    cause: "The stream builder priced the call without its location, so regional endpoints missed their uplift.",
-    fix: "The logger prices both modes, including streams cut off midway, with the deployment's location.",
-    impact: "Spend tracking in LiteLLM's proxy now matches across streaming and non-streaming.",
-    links: [{ label: "litellm #44795", url: "https://github.com/BerriAI/litellm/pull/44795" }],
-  },
-  {
-    project: "ByteDance deer-flow",
-    title: "A tool argument captured by the framework",
-    bug: "A valid MCP tool argument named runtime was dropped before it reached the tool server.",
-    cause: "Two wrappers took LangGraph's ToolRuntime in a parameter named runtime, and ToolNode injects the runtime by that name, so it overwrote the model's value.",
-    fix: "Rename the injected parameter so the tool's own argument passes through.",
-    impact: "MCP tools in deer-flow receive the arguments the model sent.",
-    links: [{ label: "deer-flow #7677", url: "https://github.com/bytedance/deer-flow/pull/7677" }],
-  },
-  {
-    project: "PostHog",
-    title: "Streamed tool calls dropped from analytics",
-    bug: "Providers that omit the index on streamed OpenAI tool calls had their calls merged or dropped.",
-    cause: "The accumulator skipped every streamed tool-call delta whose index was missing.",
-    fix: "Match an index-less delta by its id, or open a new call, instead of skipping it.",
-    impact: "The same bug turned up across the ecosystem; I fixed it in 24 repositories.",
-    links: [{ label: "posthog-python #1091", url: "https://github.com/PostHog/posthog-python/pull/1091" }],
-  },
-  {
-    project: "LLM Tornado",
-    title: "Three parallel tool calls executed six times",
-    bug: "With Anthropic streaming and Microsoft.Extensions.AI, each parallel tool ran more than once and the follow-up request was rejected.",
-    cause: "Every content_block_stop re-yielded all tool calls seen so far (1, then 1+2, then 1+2+3), and the tool-invocation middleware acted on each.",
-    fix: "Yield the calls once, at the end of the stream, with the final usage.",
-    impact: "Merged the same day; 117 merged in that repo.",
-    links: [{ label: "#205", url: "https://github.com/lofcz/LLMTornado/pull/205" }],
-  },
-  {
-    project: "Haystack (deepset)",
-    title: "Async paths that drifted from the sync ones",
-    bug: "50 expanded queries meant 50 concurrent embedding calls whatever the limit; an asyncio.Lock was shared across event loops.",
-    cause: "run_async re-implemented run without its guards, and the test suites only called run.",
-    fix: "Restore the limits and per-loop locks, with async tests.",
-    impact: "19 merged across deepset's framework.",
-    links: [
-      { label: "haystack #12662", url: "https://github.com/deepset-ai/haystack/pull/12662" },
-      { label: "integrations #3790", url: "https://github.com/deepset-ai/haystack-core-integrations/pull/3790" },
+    when: "Aug – Nov 2022",
+    title: "Fullstack Developer (paid internship)",
+    where: "TECNOBIT (Grupo Oesía), Spain",
+    points: [
+      "Added features to an internal Rails application in a team of five.",
+      "Wrote Ruby routines that moved data from JSON files and the Jira API into PostgreSQL.",
+      "Built forms, multi-step validation and views that change with the user's role.",
     ],
+  },
+  {
+    when: "Oct 2022",
+    title: "Part-time Programming Teacher",
+    where: "Le Wagon, remote",
+    points: [
+      "Taught Ruby, SQL, JavaScript and Rails to bootcamp students and helped them debug their code.",
+    ],
+  },
+  {
+    when: "2023 – Jul 2026",
+    title: "Manager, then founder",
+    where: "Family churro business, Spain and Toronto",
+    points: [
+      "Ran the family business in Spain, then opened and operated my own shop in Toronto until it closed. Built its website and an AI chat widget.",
+    ],
+  },
+  {
+    when: "2022",
+    title: "Fullstack Web Development bootcamp",
+    where: "Le Wagon",
+    points: ["Followed by self-study with LaunchSchool, 2022 – 2025."],
   },
 ];
 
-const moreExamples = [
-  { label: "NVIDIA NeMo Agent Toolkit #2523", what: "the profiler missed cached and reasoning tokens reported in nested usage fields", url: "https://github.com/NVIDIA/NeMo-Agent-Toolkit/pull/2523" },
-  { label: "Microsoft semantic-kernel #14700", what: "Google AI embedding requests batched to the API's 100-input limit", url: "https://github.com/microsoft/semantic-kernel/pull/14700" },
-  { label: "Fleet #57838", what: "the script batch page shows an error instead of spinning forever when the batch no longer exists (TypeScript/React)", url: "https://github.com/fleetdm/fleet/pull/57838" },
-];
-
-const themes: Theme[] = [
+const merges = [
   {
-    title: "When the LLM provider changes, the code built on it breaks",
-    count: "LLM SDKs and the apps built on them",
-    what:
-      "Claude 5 and the 1.x Anthropic SDK broke the same few assumptions across many projects: reading a reply as content[0].text when the first block is now a thinking block, sending a temperature or a forced tool_choice that current models reject with a 400, calling the removed Text Completions API, and model catalogs that did not recognise new or Bedrock model IDs. These merged fastest of anything I sent, because users were hitting them that week.",
-    examples: [
-      { label: "WeKnora #4155", url: "https://github.com/Tencent/WeKnora/pull/4155" },
-      { label: "hostedgpt #823", url: "https://github.com/AllYourBot/hostedgpt/pull/823" },
-      { label: "TruLens #2948", url: "https://github.com/truera/trulens/pull/2948" },
-      { label: "reward-bench #290", url: "https://github.com/allenai/reward-bench/pull/290" },
-    ],
+    label: "Tailscale #22118",
+    url: "https://github.com/tailscale/tailscale/pull/22118",
+    what: "Opening a nested folder led to a 404 page. The redirect now keeps the full path.",
   },
   {
-    title: "Async paths in Haystack that drifted from the sync ones",
-    count: "19 merged across deepset's framework",
-    what:
-      "run_async implementations that ran blocking work on the event loop, held an asyncio.Lock across event loops, ignored max_workers, skipped batching or re-wrapped errors the sync path re-raises. These bugs hide from test suites that only call run(). Several came from auditing every component's __init__ against to_dict, where a setting silently reverted when a saved pipeline was reloaded.",
-    examples: [
-      { label: "integrations #3790", url: "https://github.com/deepset-ai/haystack-core-integrations/pull/3790" },
-      { label: "haystack #12662", url: "https://github.com/deepset-ai/haystack/pull/12662" },
-      { label: "integrations #3808", url: "https://github.com/deepset-ai/haystack-core-integrations/pull/3808" },
-    ],
+    label: "LiteLLM #44795",
+    url: "https://github.com/BerriAI/litellm/pull/44795",
+    what: "Streamed calls were billed less than normal ones. Both now use the same regional price.",
   },
   {
-    title: "The provider and tool-calling layer of LangChain.rb",
-    count: "usually merged the same day",
-    what:
-      "Fixes across its Anthropic, OpenAI, Gemini, Ollama, Cohere and Mistral adapters: tool_choice sent in the shape each API expects, an agent loop that could never stop calling a forced tool, streamed tool calls lost on Ollama, thinking blocks dropped from the tool-use loop, a migration to the Cohere v2 API, and tool errors handed back to the LLM instead of ending the run.",
-    examples: [
-      { label: "#1063", url: "https://github.com/patterns-ai-core/langchainrb/pull/1063" },
-      { label: "#1058", url: "https://github.com/patterns-ai-core/langchainrb/pull/1058" },
-      { label: "all merged", url: "https://github.com/patterns-ai-core/langchainrb/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" },
-    ],
-  },
-  {
-    title: "One rare but legitimate input that brings down the whole flow",
-    count: "courrier · perron · LangChain.rb",
-    what:
-      "An empty choices list, a nil body, a division by zero, a bare % in an email layout — very often inside a rescue or except written to catch a different exception, so the guard was there and still missed. In the courrier mail gem this also meant three new providers and cc/bcc that six providers had been silently dropping.",
-    examples: [
-      { label: "courrier #62", url: "https://github.com/Rails-Designer/courrier/pull/62" },
-      { label: "courrier #67", url: "https://github.com/Rails-Designer/courrier/pull/67" },
-      { label: "perron #215", url: "https://github.com/Rails-Designer/perron/pull/215" },
-    ],
-  },
-  {
-    title: "Flows that break for real users of a Rails app",
-    count: "Sure, a personal finance app",
-    what:
-      "Sure is a full Rails product, not a library, so the bugs are the ones users click into: provider setup from Add Account that bounced back to Settings or hid its own error, buttons that sent the wrong HTTP method, \"Create a bill\" from a transaction rendering Content Missing, and merging a pending duplicate that threw away its attachments, tags and notes.",
-    examples: [
-      { label: "sure #4278", url: "https://github.com/we-promise/sure/pull/4278" },
-      { label: "sure #4247", url: "https://github.com/we-promise/sure/pull/4247" },
-      { label: "all merged", url: "https://github.com/we-promise/sure/pulls?q=is%3Apr+author%3Apcbeingused33+is%3Amerged" },
-    ],
-  },
-  {
-    title: "Evaluation metrics that return a wrong number without failing",
-    count: "Opik, Phoenix, pydantic-ai, llama-index",
-    what:
-      "Retrieval metrics scoring above 1.0 on rankings with repeated ids, pass@k averaged as pass/fail, a Spearman correlation computed on rankings with duplicates, an eval case that could never fail, and a judge grading binary output it received as one decimal byte per line. The slowest work to land: it needs a maintainer to agree on what the number should be.",
-    examples: [
-      { label: "opik #8276", url: "https://github.com/comet-ml/opik/pull/8276" },
-      { label: "pydantic-ai #7927", url: "https://github.com/pydantic/pydantic-ai/issues/7927" },
-      { label: "llama_index #22683", url: "https://github.com/run-llama/llama_index/pull/22683" },
-    ],
+    label: "PostHog #1091",
+    url: "https://github.com/PostHog/posthog-python/pull/1091",
+    what: "Some AI tool calls were missing from analytics. They are now recorded.",
   },
 ];
 
-const lessons = [
-  {
-    title: "Depth beats spread",
-    what: "Going back to maintainers who already trust the work pays more than a first PR somewhere new. LLM Tornado alone reached 117 merged.",
-  },
-  {
-    title: "Timing beats volume",
-    what: "A fix for what a release broke this week merges in hours. Volume works against you: maintainers notice how many PRs arrive before they judge their quality, so I cap it per repository.",
-  },
-  {
-    title: "Make it cheap to review",
-    what: "Small PRs, a regression test I have seen fail with the fix reverted, and the local run pasted in. Where CI does not run for forks, that pasted run is the only evidence a reviewer sees.",
-  },
-];
+const buttonDark =
+  "inline-flex items-center justify-center px-6 py-3 bg-stone-900 text-stone-50 rounded-full text-sm font-medium hover:bg-orange-800 transition-colors";
+const buttonLight =
+  "inline-flex items-center justify-center px-6 py-3 border border-stone-300 rounded-full text-sm font-medium hover:bg-stone-100 transition-colors";
+const textLink =
+  "underline decoration-stone-300 underline-offset-4 hover:decoration-orange-700 transition-colors";
 
 export default function Home() {
   return (
     <main className="grain min-h-screen relative">
-      <nav className="max-w-5xl mx-auto px-6 md:px-10 pt-8 md:pt-12 flex items-center justify-between text-sm">
-        <span className="font-mono text-stone-500 tracking-tight">acg / 2026</span>
-        <div className="flex gap-6 text-stone-600">
-          <a href="#open-source" className="hover:text-stone-900 transition-colors">open source</a>
-          <a href="#work" className="hover:text-stone-900 transition-colors">projects</a>
-          <Link href="/writing/to-dict-audit" className="hover:text-stone-900 transition-colors">writing</Link>
-          <a href="#about" className="hover:text-stone-900 transition-colors">about</a>
-          <a href="#contact" className="hover:text-stone-900 transition-colors">contact</a>
+      <nav
+        aria-label="Main"
+        className="max-w-5xl mx-auto px-6 md:px-10 pt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm"
+      >
+        <span className="font-medium">Alex Castillo González</span>
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-stone-600">
+          <a href="#projects" className="hover:text-stone-900 transition-colors">Projects</a>
+          <a href="#experience" className="hover:text-stone-900 transition-colors">Experience</a>
+          <a href="#open-source" className="hover:text-stone-900 transition-colors">Open source</a>
+          <a href="#contact" className="hover:text-stone-900 transition-colors">Contact</a>
         </div>
       </nav>
 
-      <section className="max-w-5xl mx-auto px-6 md:px-10 pt-24 md:pt-40 pb-24 md:pb-32">
-        <p className="font-mono text-xs uppercase tracking-widest text-orange-700 mb-6">
-          Remote &mdash; UTC&minus;4 &mdash; Open to entry-level and junior roles
-        </p>
-        <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl leading-[1.05] tracking-tight">
-          I fix and <em className="italic text-orange-800">ship code</em>
-          <br />
-          in <em className="italic text-orange-800">other teams&apos;</em> codebases.
+      <section className="max-w-5xl mx-auto px-6 md:px-10 pt-16 md:pt-24 pb-16 md:pb-20">
+        <h1 className="font-serif text-5xl md:text-7xl leading-[1.05] tracking-tight">
+          Junior full-stack developer
         </h1>
-        <p className="mt-10 md:mt-12 text-lg md:text-xl text-stone-600 max-w-2xl leading-relaxed">
-          I am Alex, a software engineer. I reproduce the bug a user reported, write a test that
-          fails, make the fix and take it through code review until the maintainers merge it. I
-          work in Python, TypeScript and Ruby, on backends, SDKs, LLM API integrations and web
-          front ends. Since August 2026, maintainers have merged 4,315 of my pull requests in
-          712 repositories at 474 organizations. I am looking for an entry-level or junior role
-          where I can do the same work inside one team.
+        <p className="mt-8 text-lg md:text-xl text-stone-600 max-w-2xl leading-relaxed">
+          I&apos;m Alex. I build and deploy web applications with Python, TypeScript, React and Ruby
+          on Rails.
         </p>
-        <div className="mt-12 flex flex-col sm:flex-row gap-4">
-          <a href="#open-source" className="inline-flex items-center justify-center px-6 py-3 bg-stone-900 text-stone-50 rounded-full text-sm font-medium hover:bg-orange-800 transition-colors">
-            See my open-source work
-          </a>
-          <a href="#contact" className="inline-flex items-center justify-center px-6 py-3 border border-stone-300 rounded-full text-sm font-medium hover:bg-stone-100 transition-colors">
-            Get in touch
+        <p className="mt-4 text-lg md:text-xl text-stone-800 max-w-2xl leading-relaxed">
+          Looking for an internship, trainee or junior role. Remote or in Santo Domingo, available
+          immediately.
+        </p>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <a href="#projects" className={buttonDark}>See projects</a>
+          <a href={CV_EN} target="_blank" rel="noreferrer" className={buttonLight}>CV (PDF)</a>
+          <a href={CV_ES} target="_blank" rel="noreferrer" className={buttonLight} lang="es">
+            CV en español (PDF)
           </a>
         </div>
       </section>
 
-      <section id="open-source" className="border-t border-stone-200 bg-stone-100">
-        <div className="max-w-5xl mx-auto px-6 md:px-10 py-24 md:py-32">
-          <div className="grid md:grid-cols-[1fr_2fr] gap-12 mb-16">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-stone-500">01</p>
-              <h2 className="font-serif text-3xl md:text-4xl mt-3 leading-tight">Open source</h2>
-            </div>
-            <p className="text-stone-600 text-lg leading-relaxed self-end">
-              Fixes to other teams&apos; codebases, reviewed and merged by their maintainers, each
-              with a regression test that fails without the fix. 137 of the repositories have
-              over 10k&#9733;: Tailscale, ByteDance&apos;s deer-flow, RAGFlow, LiteLLM, Remotion, bat,
-              Payload CMS, Symfony, MLflow and Haystack. Most merges by company: Microsoft 72
-              (semantic-kernel, PyRIT, playwright-dotnet), PostHog 77, Temporal 50, Redis 64,
-              Sentry 47, NVIDIA 38. The four best contributions first, then more examples and the
-              patterns the work falls into.
-            </p>
-          </div>
-          <dl className="grid grid-cols-2 md:grid-cols-4 gap-px bg-stone-200 mb-px">
-            {ossStats.map((st) => (
-              <div key={st.label} className="bg-white px-6 py-6">
-                <dt className="font-mono text-[10px] uppercase tracking-wider text-stone-500">{st.label}</dt>
-                <dd className="font-serif text-3xl md:text-4xl mt-2 text-orange-800">{st.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="space-y-px bg-stone-200 mb-16">
-            {caseStudies.map((c) => (
-              <article key={c.title} className="bg-white py-8 px-6 md:px-10">
-                <p className="font-mono text-xs uppercase tracking-wider text-orange-800">{c.project}</p>
-                <h3 className="font-serif text-xl md:text-2xl leading-snug text-stone-900 mt-1">{c.title}</h3>
-                <dl className="mt-4 grid md:grid-cols-[90px_1fr] gap-x-6 gap-y-2 max-w-3xl text-[15px]">
-                  {([["Bug", c.bug], ["Cause", c.cause], ["Fix", c.fix], ["Impact", c.impact]] as const).map(([k, v]) => (
-                    <div key={k} className="contents">
-                      <dt className="font-mono text-xs uppercase tracking-wider text-stone-500 pt-1">{k}</dt>
-                      <dd className="text-stone-700 leading-relaxed">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {c.links.map((e) => (
-                    <a key={e.url} href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs px-2.5 py-1 border border-stone-300 rounded-full text-stone-600 hover:text-orange-800 hover:border-orange-800/40 transition-colors">
-                      {e.label}
+      <section id="projects" className="border-t border-stone-200">
+        <div className="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-20">
+          <h2 className="font-serif text-3xl md:text-4xl leading-tight">Projects</h2>
+          <p className="mt-3 text-stone-600">
+            Built with Claude Code. The demos run on free hosting, so the first load can take about a
+            minute.
+          </p>
+          <div className="mt-10 space-y-px bg-stone-200 border-y border-stone-200">
+            {projects.map((p) => (
+              <article
+                key={p.name}
+                className="bg-stone-50 py-8 grid md:grid-cols-[1fr_auto] gap-5 md:gap-10 items-start"
+              >
+                <div>
+                  <h3 className="font-serif text-2xl md:text-3xl leading-tight">{p.name}</h3>
+                  <p className="mt-3 text-stone-800 leading-relaxed max-w-2xl">{p.description}</p>
+                  {p.detail && (
+                    <p className="mt-2 text-stone-600 leading-relaxed max-w-2xl">{p.detail}</p>
+                  )}
+                  <p className="mt-4 font-mono text-xs text-stone-600">{p.stack.join(" · ")}</p>
+                </div>
+                <div className="flex gap-3 text-sm">
+                  {p.demo && (
+                    <a
+                      href={p.demo}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${p.name}: live demo`}
+                      className="px-4 py-2 bg-orange-800 text-stone-50 rounded-full hover:bg-orange-900 transition-colors whitespace-nowrap"
+                    >
+                      Live demo
                     </a>
-                  ))}
+                  )}
+                  <a
+                    href={p.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${p.name}: code on GitHub`}
+                    className="px-4 py-2 border border-stone-300 rounded-full hover:bg-stone-100 transition-colors whitespace-nowrap"
+                  >
+                    Code
+                  </a>
                 </div>
               </article>
             ))}
           </div>
-          <h3 className="font-mono text-xs uppercase tracking-widest text-stone-500 mb-6">More examples</h3>
-          <ul className="space-y-3 mb-16 max-w-3xl text-[15px]">
-            {moreExamples.map((e) => (
-              <li key={e.url} className="text-stone-700 leading-relaxed">
-                <a href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs px-2.5 py-1 mr-2 border border-stone-300 rounded-full text-stone-600 hover:text-orange-800 hover:border-orange-800/40 transition-colors">
-                  {e.label}
+        </div>
+      </section>
+
+      <section id="experience" className="border-t border-stone-200">
+        <div className="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-20">
+          <h2 className="font-serif text-3xl md:text-4xl leading-tight">Experience and education</h2>
+          <div className="mt-10 space-y-10">
+            {jobs.map((j) => (
+              <article key={j.title} className="grid md:grid-cols-[180px_1fr] gap-2 md:gap-10">
+                <p className="font-mono text-xs text-stone-600 pt-1.5">{j.when}</p>
+                <div>
+                  <h3 className="text-lg font-medium">{j.title}</h3>
+                  <p className="text-stone-600">{j.where}</p>
+                  <ul className="mt-3 space-y-1.5 text-stone-700 leading-relaxed max-w-2xl">
+                    {j.points.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="open-source" className="border-t border-stone-200 bg-stone-100">
+        <div className="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-20">
+          <h2 className="font-serif text-3xl md:text-4xl leading-tight">
+            Pull requests merged into projects people use
+          </h2>
+          <ul className="mt-10 space-y-6">
+            {merges.map((m) => (
+              <li key={m.url} className="grid md:grid-cols-[180px_1fr] gap-1 md:gap-10">
+                <a href={m.url} target="_blank" rel="noreferrer" className={`font-medium ${textLink}`}>
+                  {m.label}
                 </a>
-                {e.what}
+                <span className="text-stone-700 leading-relaxed max-w-2xl">{m.what}</span>
               </li>
             ))}
           </ul>
-          <h3 className="font-mono text-xs uppercase tracking-widest text-stone-500 mb-6">Patterns</h3>
-          <div className="space-y-px bg-stone-200">
-            {themes.map((t) => (
-              <article key={t.title} className="bg-white py-8 px-6 md:px-10">
-                <h3 className="font-serif text-xl md:text-2xl leading-snug text-stone-900">{t.title}</h3>
-                <p className="mt-1 font-mono text-xs text-stone-500">{t.count}</p>
-                <p className="mt-3 text-stone-700 leading-relaxed max-w-2xl text-[15px]">{t.what}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {t.examples.map((e) => (
-                    <a key={e.url} href={e.url} target="_blank" rel="noreferrer" className="font-mono text-xs px-2.5 py-1 border border-stone-300 rounded-full text-stone-600 hover:text-orange-800 hover:border-orange-800/40 transition-colors">
-                      {e.label}
-                    </a>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="mt-16">
-            <h3 className="font-mono text-xs uppercase tracking-widest text-stone-500">What I learned</h3>
-            <div className="mt-6 grid md:grid-cols-3 gap-8">
-              {lessons.map((l) => (
-                <div key={l.title}>
-                  <p className="font-serif text-xl text-stone-900">{l.title}</p>
-                  <p className="mt-2 text-stone-600 leading-relaxed text-[15px]">{l.what}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <p className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-stone-500">
-            <a href="/merge-log.html" className="font-mono text-xs uppercase tracking-wider hover:text-orange-800 transition-colors">
-              merge log: every merged PR &rarr;
-            </a>
-            <a href="https://github.com/search?q=author%3Apcbeingused33+is%3Apr&amp;type=pullrequests&amp;s=updated&amp;o=desc" target="_blank" rel="noreferrer" className="font-mono text-xs uppercase tracking-wider hover:text-orange-800 transition-colors">
-              all contributions &rarr;
-            </a>
-            <Link href="/writing/to-dict-audit" className="font-mono text-xs uppercase tracking-wider text-orange-800 hover:text-orange-900 transition-colors">
-              write-up: the pipeline you load is not the pipeline you saved &rarr;
+          <h3 className="mt-14 text-lg font-medium">How I work with AI</h3>
+          <p className="mt-3 text-stone-700 leading-relaxed max-w-2xl">
+            I build with Claude Code. In open source, AI agents find bugs and write most of the code. I
+            choose the projects, set the rules and handle what the agents escalate. That is how more
+            than 4,300 pull requests have been merged since August 2026. AI use is disclosed.
+          </p>
+          <p className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+            <a href="/merge-log" className={textLink}>See every merged pull request</a>
+            <Link href="/writing/haystack-async-concurrency" className={textLink}>
+              Article: four concurrency bugs in Haystack
             </Link>
-            <Link href="/writing/haystack-async-concurrency" className="font-mono text-xs uppercase tracking-wider text-orange-800 hover:text-orange-900 transition-colors">
-              write-up: four concurrency bugs on Haystack&apos;s async path &rarr;
+            <Link href="/writing/to-dict-audit" className={textLink}>
+              Article: settings lost when saving a pipeline
             </Link>
           </p>
         </div>
       </section>
 
-      <section id="work" className="border-t border-stone-200">
-        <div className="max-w-5xl mx-auto px-6 md:px-10 py-24 md:py-32">
-          <div className="grid md:grid-cols-[1fr_2fr] gap-12 mb-16">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-stone-500">02</p>
-              <h2 className="font-serif text-3xl md:text-4xl mt-3 leading-tight">Projects</h2>
-            </div>
-            <p className="text-stone-600 text-lg leading-relaxed self-end">
-              tanda first: the system behind the open-source work. Every repo is public and
-              every demo is one click, no signup.
-            </p>
-          </div>
-          <div className="space-y-px bg-stone-200">
-            {projects.map((p, idx) => (
-              <article key={p.name} className="bg-stone-50 hover:bg-white transition-colors py-10 md:py-14 px-6 md:px-10 grid md:grid-cols-[80px_1fr_auto] gap-6 md:gap-10 items-start group">
-                <span className="font-mono text-xs text-stone-400 mt-2">0{idx + 1}</span>
-                <div>
-                  <h3 className="font-serif text-2xl md:text-3xl leading-tight">
-                    {p.name}
-                    <span className="block text-stone-500 italic text-lg md:text-xl mt-1">{p.tagline}</span>
-                  </h3>
-                  <p className="mt-5 text-stone-700 leading-relaxed max-w-2xl">{p.description}</p>
-                  {p.highlight && (
-                    <p className="mt-5 border-l-2 border-orange-300 pl-5 text-stone-600 leading-relaxed max-w-2xl text-[15px]">
-                      {p.highlight}
-                    </p>
-                  )}
-                  <p className="mt-5 text-sm text-stone-500">
-                    <span className="font-mono uppercase tracking-wider text-xs">Role: </span>
-                    {p.role}
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {p.stack.map((tech) => (
-                      <span key={tech} className="text-xs font-mono px-2.5 py-1 bg-stone-100 border border-stone-200 rounded-full text-stone-700">{tech}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex md:flex-col gap-3 text-sm md:items-end">
-                  {p.demo && (
-                    <a href={p.demo} target="_blank" rel="noreferrer" className="font-mono text-xs uppercase tracking-wider px-3 py-1.5 bg-orange-800 text-stone-50 rounded-full hover:bg-orange-900 transition-colors whitespace-nowrap">● live demo</a>
-                  )}
-                  {p.github && (
-                    <a href={p.github} target="_blank" rel="noreferrer" className="font-mono text-xs uppercase tracking-wider text-stone-600 hover:text-orange-800 transition-colors whitespace-nowrap">github</a>
-                  )}
-                  {p.link && (
-                    <a href={p.link} target="_blank" rel="noreferrer" className="font-mono text-xs uppercase tracking-wider text-stone-600 hover:text-orange-800 transition-colors whitespace-nowrap">live site</a>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="about" className="border-t border-stone-200">
-        <div className="max-w-5xl mx-auto px-6 md:px-10 py-24 md:py-32 grid md:grid-cols-[1fr_2fr] gap-12">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-stone-500">03</p>
-            <h2 className="font-serif text-3xl md:text-4xl mt-3 leading-tight">About</h2>
-          </div>
-          <div className="space-y-6 text-stone-700 text-lg leading-relaxed">
-            <p>
-              I started programming on my own, then went through Le Wagon&apos;s fullstack
-              bootcamp, worked as a fullstack developer at <strong className="font-medium">TECNOBIT (Grupo Oes&iacute;a)</strong>{" "}
-              on an internal Rails application, and taught a Le Wagon bootcamp cohort Ruby, Rails,
-              SQL and JavaScript.
-            </p>
-            <p>
-              In 2025 I moved my business from Spain to Toronto on my own: leased premises in
-              Kensington Market, imported the machinery, got every permit, and ran{" "}
-              <a href="https://www.churreriacalderon.com" target="_blank" rel="noreferrer" className="underline decoration-stone-300 underline-offset-4 hover:decoration-orange-700">
-                Churrer&iacute;a Calder&oacute;n
-              </a>{" "}
-              with no hires, from production and service to purchasing, cash and compliance,
-              until it closed in July 2026. Running a business alone teaches you which problems
-              are worth solving, and that something has to keep working while you are busy
-              with everything else.
-            </p>
-            <p>
-              Since August 2026 most of my work has been <strong className="font-medium">open source</strong>:
-              fixing bugs users hit in other teams&apos; code, in Python, TypeScript, Ruby and, when a
-              fix needs it, Go, C# or Java. I do it with tanda, an AI-assisted engineering system I
-              built and maintain, which puts every change through an independent review before it
-              is published, and every PR discloses the AI use. I treat AI output the way I treat my
-              own: measured, not assumed.
-            </p>
-            <p>
-              I work fully remote on <strong className="font-medium">UTC&minus;4</strong>, overlapping with
-              North American hours, from Santo Domingo. Spanish and Catalan native, professional English.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section id="contact" className="border-t border-stone-200">
-        <div className="max-w-5xl mx-auto px-6 md:px-10 py-24 md:py-32">
-          <div className="grid md:grid-cols-[1fr_2fr] gap-12">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-stone-500">04</p>
-              <h2 className="font-serif text-3xl md:text-4xl mt-3 leading-tight">Get in touch</h2>
-            </div>
-            <div>
-              <p className="text-stone-700 text-lg leading-relaxed mb-12">
-                I am looking for an entry-level or junior software engineering role, remote, where
-                I can do the same work inside one team. If that is what you are hiring for, send me
-                a short note &mdash; I usually reply within a day.
-              </p>
-              <div className="space-y-px bg-stone-200">
-                <ContactRow label="Email" value="alex.castillog33@gmail.com" href="mailto:alex.castillog33@gmail.com" />
-                <ContactRow label="LinkedIn" value="alexcastillogonzalez" href="https://www.linkedin.com/in/alexcastillogonzalez" />
-                <ContactRow label="GitHub" value="pcbeingused33" href="https://github.com/pcbeingused33" />
-                <ContactRow label="CV" value="download PDF" href="https://raw.githubusercontent.com/pcbeingused33/cv/main/Alex_Castillo_Gonzalez_Software_Engineer_2-page.pdf" />
-                <ContactRow label="Working from" value="Remote — UTC−4" />
-              </div>
-            </div>
-          </div>
+        <div className="max-w-5xl mx-auto px-6 md:px-10 py-16 md:py-20">
+          <h2 className="font-serif text-3xl md:text-4xl leading-tight">Contact</h2>
+          <p className="mt-6 text-lg">
+            <a href="mailto:alex.castillog33@gmail.com" className={textLink}>
+              alex.castillog33@gmail.com
+            </a>
+          </p>
+          <p className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+            <a
+              href="https://www.linkedin.com/in/alexcastillogonzalez"
+              target="_blank"
+              rel="noreferrer"
+              className={textLink}
+            >
+              LinkedIn
+            </a>
+            <a
+              href="https://github.com/pcbeingused33"
+              target="_blank"
+              rel="noreferrer"
+              className={textLink}
+            >
+              GitHub
+            </a>
+          </p>
+          <p className="mt-6 text-stone-600">
+            Santo Domingo, Dominican Republic (UTC−4). Spanish and Catalan native, professional English.
+          </p>
         </div>
       </section>
-
-      <footer className="border-t border-stone-200">
-        <div className="max-w-5xl mx-auto px-6 md:px-10 py-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 text-xs font-mono text-stone-500">
-          <span>2026 Alex Castillo Gonzalez</span>
-          <span>Built with Next.js and Tailwind.</span>
-        </div>
-      </footer>
     </main>
-  );
-}
-
-function ContactRow({ label, value, href }: { label: string; value: string; href?: string }) {
-  const content = (
-    <div className="bg-stone-50 hover:bg-white transition-colors px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 group">
-      <span className="font-mono text-xs uppercase tracking-widest text-stone-500">{label}</span>
-      <span className="font-serif text-lg md:text-xl">{value}</span>
-    </div>
-  );
-  return href ? (
-    <Link href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-      {content}
-    </Link>
-  ) : (
-    content
   );
 }
