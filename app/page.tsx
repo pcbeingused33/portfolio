@@ -111,9 +111,9 @@ type Theme = {
 };
 
 const ossStats = [
-  { value: "3,019", label: "merged pull requests" },
-  { value: "588", label: "repositories" },
-  { value: "413", label: "organizations" },
+  { value: "4,315", label: "merged pull requests" },
+  { value: "712", label: "repositories" },
+  { value: "474", label: "organizations" },
   { value: "85%", label: "of decided PRs merged" },
 ];
 
@@ -179,7 +179,7 @@ const caseStudies: CaseStudy[] = [
     bug: "50 expanded queries meant 50 concurrent embedding calls whatever the limit; an asyncio.Lock was shared across event loops.",
     cause: "run_async re-implemented run without its guards, and the test suites only called run.",
     fix: "Restore the limits and per-loop locks, with async tests.",
-    impact: "18 merged across deepset's framework.",
+    impact: "19 merged across deepset's framework.",
     links: [
       { label: "haystack #12662", url: "https://github.com/deepset-ai/haystack/pull/12662" },
       { label: "integrations #3790", url: "https://github.com/deepset-ai/haystack-core-integrations/pull/3790" },
@@ -208,7 +208,7 @@ const themes: Theme[] = [
   },
   {
     title: "Async paths in Haystack that drifted from the sync ones",
-    count: "18 merged across deepset's framework",
+    count: "19 merged across deepset's framework",
     what:
       "run_async implementations that ran blocking work on the event loop, held an asyncio.Lock across event loops, ignored max_workers, skipped batching or re-wrapped errors the sync path re-raises. These bugs hide from test suites that only call run(). Several came from auditing every component's __init__ against to_dict, where a setting silently reverted when a saved pipeline was reloaded.",
     examples: [
@@ -305,8 +305,8 @@ export default function Home() {
           I am Alex, a software engineer. I reproduce the bug a user reported, write a test that
           fails, make the fix and take it through code review until the maintainers merge it. I
           work in Python, TypeScript and Ruby, on backends, SDKs, LLM API integrations and web
-          front ends. Since August 2026, maintainers have merged 3,019 of my pull requests in
-          588 repositories at 413 organizations. I am looking for an entry-level or junior role
+          front ends. Since August 2026, maintainers have merged 4,315 of my pull requests in
+          712 repositories at 474 organizations. I am looking for an entry-level or junior role
           where I can do the same work inside one team.
         </p>
         <div className="mt-12 flex flex-col sm:flex-row gap-4">
@@ -328,11 +328,11 @@ export default function Home() {
             </div>
             <p className="text-stone-600 text-lg leading-relaxed self-end">
               Fixes to other teams&apos; codebases, reviewed and merged by their maintainers, each
-              with a regression test that fails without the fix. 118 of the repositories have
+              with a regression test that fails without the fix. 137 of the repositories have
               over 10k&#9733;: Tailscale, ByteDance&apos;s deer-flow, RAGFlow, LiteLLM, Remotion, bat,
-              Payload CMS, Symfony, MLflow and Haystack. Most merges by company: Microsoft 33
-              (semantic-kernel, PyRIT, playwright-dotnet), PostHog 32, Temporal 30, Redis 25,
-              Sentry 23, NVIDIA 21. The four best contributions first, then more examples and the
+              Payload CMS, Symfony, MLflow and Haystack. Most merges by company: Microsoft 72
+              (semantic-kernel, PyRIT, playwright-dotnet), PostHog 77, Temporal 50, Redis 64,
+              Sentry 47, NVIDIA 38. The four best contributions first, then more examples and the
               patterns the work falls into.
             </p>
           </div>

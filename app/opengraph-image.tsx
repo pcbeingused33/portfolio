@@ -51,7 +51,7 @@ export default function Image() {
             paddingTop: 28,
           }}
         >
-          <div>3,019 merged open-source pull requests</div>
+          <div>4,315 merged open-source pull requests</div>
           <div>Remote · UTC−4</div>
         </div>
       </div>
